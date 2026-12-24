@@ -1,1 +1,1 @@
-import React from 'react';import{createRoot}from'react-dom/client';import App from './App';import './style.css';import './nav.css';createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+import React from 'react';import{createRoot}from'react-dom/client';import App from './App';import Connect from './Connect';import './style.css';import './nav.css';createRoot(document.getElementById('root')!).render(<React.StrictMode><App/><Connect/></React.StrictMode>);
