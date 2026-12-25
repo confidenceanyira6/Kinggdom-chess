@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Crown, Flag, Trophy, Video } from 'lucide-react';
 import { Chess, type Square } from 'chess.js';
 import { supabase } from './lib/supabase';
 import VideoCall from './VideoCall';
@@ -13,10 +14,18 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   const [preview, setPreview] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [names, setNames] = useState<Record<string,string>>({});
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('games').select('*').eq('id', id).maybeSingle();
-    if (data) setGame(data);
+    if (data) {
+      setGame(data);
+      const ids = [data.white_player_id, data.black_player_id].filter(Boolean);
+      if (ids.length) {
+        const { data: people } = await supabase.from('profiles').select('id,display_name,username').in('id', ids);
+        setNames(Object.fromEntries((people ?? []).map((p:any) => [p.id, p.display_name || p.username || 'Player'])));
+      }
+    }
   }, [id]);
 
   useEffect(() => {
@@ -88,32 +97,40 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
     if (e) setError(e.message); else load();
   }
 
-  const status = game.status === 'waiting' ? 'Waiting for the other player...'
-    : game.status === 'completed' ? (game.result === 'draw' ? 'Draw' : game.winner_id === me ? 'You won!' : 'You lost')
-    : game.status === 'abandoned' ? 'Room closed'
+  const opponentId = white ? game.black_player_id : game.white_player_id;
+  const opponentName = names[opponentId] || 'Opponent';
+  const winnerName = game.result === 'draw' ? 'Draw' : game.winner_id === me ? 'You' : (names[game.winner_id] || 'Opponent');
+  const status = game.status === 'waiting' ? 'Waiting for opponent'
+    : game.status === 'completed' ? (game.result === 'draw' ? 'Game drawn' : game.winner_id === me ? 'Victory' : 'Defeat')
+    : game.status === 'abandoned' ? 'Game closed'
     : myTurn ? 'Your turn' : "Opponent's turn";
 
   return (
-    <section>
-      <p><b>{status}</b> You play {chessGame ? (white ? 'White' : 'Black') : (white ? 'Red' : 'Black')}.</p>
-      {game.status === 'waiting' && <button onClick={() => navigator.clipboard?.writeText(id)}>Copy room code</button>}
-      {game.status === 'waiting' && <code>{id}</code>}
-      <div className="cx-board">
-        {order.map((i) => {
-          const piece = chess?.get(square(i));
-          const man = chessGame ? '.' : board[i];
-          const dark = (Math.floor(i / 8) + (i % 8)) % 2;
-          return <button key={i} aria-label={square(i)} className={`${dark ? 'dark' : 'light'}${path.includes(i) ? ' sel' : ''}`} onClick={() => tap(i)}>
-            {piece && <span className={piece.color === 'w' ? 'wp' : 'bp'}>{GLYPH[piece.type]}</span>}
-            {man !== '.' && <i className={man.toLowerCase() === 'r' ? 'red' : 'black'}>{man === man.toUpperCase() ? '\u265B' : ''}</i>}
-          </button>;
-        })}
+    <section className="king-live-game">
+      <header className="king-live-head">
+        <div><span className="king-live-kicker">KINGGDOM ARENA</span><b>{game.game_type?.toUpperCase()} MATCH</b><small>{status} · You play {chessGame ? (white ? 'White' : 'Black') : (white ? 'Red' : 'Black')}</small></div>
+        <button className="king-live-quit" onClick={onLeave}>Quit match</button>
+      </header>
+      {game.black_player_id ? <VideoCall room={id} opponentName={opponentName}/> : <div className="king-live-opponent"><Video size={20}/><span><b>{game.status==='waiting'?'Waiting for a real opponent':'Opponent camera unavailable'}</b><small>{game.status==='waiting'?'The match will begin when another player joins.':'Camera appears when your opponent joins the call.'}</small></span></div>}
+      {game.status === 'waiting' && <div className="king-room-code"><span>ROOM CODE · {id.slice(0,8).toUpperCase()}</span><button onClick={() => navigator.clipboard?.writeText(id)}>Copy invite code</button></div>}
+      <div className="king-live-board-wrap">
+        <div className="king-live-board-title"><span>{myTurn ? 'YOUR MOVE' : game.status==='completed' ? 'FINAL POSITION' : "OPPONENT'S MOVE"}</span><b>{game.status==='completed'?'Match complete':myTurn?'Your turn':'Opponent thinking'}</b></div>
+        <div className="cx-board">
+          {order.map((i) => {
+            const piece = chess?.get(square(i));
+            const man = chessGame ? '.' : board[i];
+            const dark = (Math.floor(i / 8) + (i % 8)) % 2;
+            return <button key={i} aria-label={square(i)} disabled={game.status!=='active'||!myTurn||busy} className={`${dark ? 'dark' : 'light'}${path.includes(i) ? ' sel' : ''}`} onClick={() => tap(i)}>
+              {piece && <span className={piece.color === 'w' ? 'wp' : 'bp'}>{GLYPH[piece.type]}</span>}
+              {man !== '.' && <i className={man.toLowerCase() === 'r' ? 'red' : 'black'}>{man === man.toUpperCase() ? '\u265B' : ''}</i>}
+            </button>;
+          })}
+        </div>
       </div>
-      {error && <p className="cx-note">{error}</p>}
-      {preview && <button onClick={() => { setPreview(''); setPath([]); }}>Undo capture</button>}
-      {game.black_player_id && <VideoCall room={id} />}
-      {(game.status === 'waiting' || game.status === 'active') && <button onClick={resign}>{game.status === 'waiting' ? 'Cancel room' : 'Resign'}</button>}
-      <button onClick={onLeave}>Back</button>
+      {error && <p className="cx-note king-live-error">{error}</p>}
+      {preview && <button className="king-live-secondary" onClick={() => { setPreview(''); setPath([]); }}>Undo capture</button>}
+      {game.status === 'completed' && <div className="king-match-result"><Trophy/><span>MATCH RESULT</span><h2>{game.result==='draw'?'DRAW':game.winner_id===me?'VICTORY':'MATCH COMPLETE'}</h2><b>{winnerName==='You'?'You won the match':winnerName==='Draw'?'Both players drew':winnerName+' won the match'}</b><small>{chessGame?'Chess':'Checkers'} · {game.result || 'Completed'}</small><button onClick={onLeave}>Return to Kinggdom</button></div>}
+      {(game.status === 'waiting' || game.status === 'active') && <div className="king-live-actions"><button onClick={resign}><Flag size={16}/>{game.status === 'waiting' ? 'Cancel room' : 'Resign'}</button><button onClick={onLeave}>Quit match</button></div>}
     </section>
   );
 }
