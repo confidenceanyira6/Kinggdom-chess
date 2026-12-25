@@ -9,6 +9,7 @@ export default function VideoCall({ room, opponentName = 'Opponent' }: { room: s
   const [cameraOn, setCameraOn] = useState(true);
   const [micOn, setMicOn] = useState(true);
   const [error, setError] = useState('');
+  const [remoteReady, setRemoteReady] = useState(false);
   const remote = useRef<HTMLVideoElement>(null);
   const local = useRef<MediaStream | null>(null);
   const pc = useRef<RTCPeerConnection | null>(null);
@@ -26,6 +27,7 @@ export default function VideoCall({ room, opponentName = 'Opponent' }: { room: s
     conn.ontrack = event => {
       if (remote.current) {
         remote.current.srcObject = event.streams[0];
+        setRemoteReady(true);
         void remote.current.play().catch(() => {});
       }
     };
@@ -40,6 +42,7 @@ export default function VideoCall({ room, opponentName = 'Opponent' }: { room: s
     pc.current?.close();
     pc.current = null;
     if (remote.current) remote.current.srcObject = null;
+    setRemoteReady(false);
     setOn(false); setRinging(false); setCameraOn(false); setMicOn(false);
   }
 
@@ -67,6 +70,7 @@ export default function VideoCall({ room, opponentName = 'Opponent' }: { room: s
       } else if (message.bye) {
         setRinging(false);
         if (remote.current) remote.current.srcObject = null;
+        setRemoteReady(false);
       }
     }
     ch.on('broadcast', { event: 'rtc' }, ({ payload }) => {
@@ -101,8 +105,7 @@ export default function VideoCall({ room, opponentName = 'Opponent' }: { room: s
     <div className="king-opponent-call">
       <div className="king-opponent-video">
         <video ref={remote} autoPlay playsInline />
-        <video ref={undefined} aria-hidden="true" />
-        {!on && <div className="king-video-placeholder"><Video size={25}/><b>{ringing ? `${opponentName} is inviting you` : `Play face to face with ${opponentName}`}</b><small>{ringing ? 'Join the call to see your opponent.' : 'Your opponent appears here when they enable their camera.'}</small></div>}
+        {!remoteReady && <div className="king-video-placeholder"><Video size={25}/><b>{ringing ? `${opponentName} is inviting you` : `Play face to face with ${opponentName}`}</b><small>{ringing ? 'Join the call to see your opponent.' : 'Your opponent appears here when they enable their camera.'}</small></div>}
         <span className="king-video-name">{opponentName.toUpperCase()}</span>
       </div>
       <div className="king-call-controls">
