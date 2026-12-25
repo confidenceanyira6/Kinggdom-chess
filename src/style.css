@@ -15,3 +15,72 @@
 
 /* Selected choice in the single shared Chess/Checkers game-style menu */
 .play-aside .aside-card>button.style-selected{background:rgba(214,177,91,.11);border-color:#d8b45c;color:#f1d58c}.play-aside .aside-card>button.style-selected b{color:#f1d58c}.play-aside .aside-card>button.style-selected>svg:last-child{color:#f1d58c}
+
+
+/* Mobile app viewport: prevent document-level scrolling and keep page controls inside the device frame */
+html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden}
+.king-shell{height:100dvh;min-height:0;overflow:hidden}
+.main-column{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.top-head{flex:0 0 68px}
+.page-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.page-content::-webkit-scrollbar{display:none}
+.footer{flex:0 0 auto}
+.auth-box{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.auth-box::-webkit-scrollbar{display:none}
+@media(max-width:760px){
+ .king-shell{height:100dvh}
+ .main-column{height:100dvh;padding-bottom:0}
+ .top-head{height:54px;min-height:54px;flex-basis:54px;padding:0 12px}
+ .page-content{padding:13px 12px 12px}
+ .page-heading{margin-bottom:11px}
+ .page-heading h1{font-size:22px}
+ .hero-panel{min-height:205px;padding:17px}
+ .hero-copy h2{font-size:30px;line-height:1.08}
+ .hero-copy p{font-size:9px;line-height:1.45;margin:7px 0}
+ .hero-actions{gap:6px}
+ .hero-actions button{min-height:36px;padding:0 9px;font-size:9px}
+ .hero-art{right:-2%;width:36%}
+ .hero-knight{font-size:92px}
+ .quick-stats{gap:6px;margin:8px 0 13px}
+ .quick-stats>div{padding:8px}
+ .quick-stats b{font-size:18px}
+ .quick-stats span,.quick-stats small{font-size:8px}
+ .section-title{margin:10px 0 8px}
+ .section-title h2{font-size:17px}
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .game-tile{min-height:85px;padding:9px;gap:8px}
+ .tile-symbol{width:40px;height:40px;font-size:28px}
+ .game-tile h3{font-size:17px}
+ .game-tile p{font-size:8px}
+ .game-tile>div:nth-child(2)>span{font-size:6px;letter-spacing:.8px}
+ .feature-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .feature-card{padding:9px}
+ .feature-card b{font-size:10px;margin:7px 0 4px}
+ .feature-card p{font-size:8px;line-height:1.35}
+ .feature-card button{font-size:8px}
+ .mobile-nav{height:64px;padding-bottom:env(safe-area-inset-bottom)}
+ .mobile-nav button{min-height:60px}
+ .event-banner{padding:14px}
+ .event-banner h2{font-size:22px}
+ .event-crown{font-size:60px}
+ .wallet-hero{padding:17px}
+ .wallet-balance{font-size:25px;margin-top:14px}
+ .wallet-form{padding:14px}
+ .profile-hero{padding:13px;gap:10px}
+ .big-avatar{width:52px;height:52px;border-radius:15px}
+ .profile-hero h2{font-size:18px}
+ .profile-stats{gap:6px}
+ .profile-actions{gap:7px;margin-top:10px}
+ .profile-actions button{padding:10px}
+ .empty-panel{padding:24px 12px}
+ .auth-box{padding:22px 18px}
+}
+@media(max-width:390px){
+ .page-content{padding-left:9px;padding-right:9px}
+ .hero-panel{min-height:190px}
+ .hero-copy{max-width:76%}
+ .hero-copy h2{font-size:27px}
+ .feature-card{padding:7px}
+ .feature-card p{font-size:7px}
+ .quick-stats b{font-size:16px}
+}
