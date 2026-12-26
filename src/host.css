@@ -1,0 +1,25 @@
+.ht{position:fixed;left:0;right:0;top:var(--kg-top,60px);bottom:var(--kg-bottom,68px);z-index:60;display:flex;flex-direction:column;background:#111a14;color:#f4eedc;font-family:Manrope,sans-serif}
+.ht *{box-sizing:border-box}.ht button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+.ht-scroll{flex:1;overflow-y:auto;padding:12px 13px;display:flex;flex-direction:column;gap:10px}.ht-scroll>*{flex-shrink:0}
+.ht-head{display:flex;align-items:center;gap:8px}.ht-head h2{margin:0;font:700 20px 'Playfair Display',serif}.ht-head p{margin:0;color:#d4a646;font-size:11px}
+.ht section{border:1px solid #2f3d30;border-radius:14px;padding:12px 11px;background:#17221a;display:flex;flex-direction:column;gap:8px}
+.ht h4{margin:0;color:#d4a646;font-size:11px;letter-spacing:2px}
+.ht label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#a9b0a0}
+.ht input,.ht-box{width:100%;min-height:36px;border:1px solid #33442f;border-radius:10px;background:#111b14;color:#f4eedc;padding:0 10px;font:inherit;font-size:13px}
+.ht-box{display:flex;align-items:center;gap:4px;padding-right:4px}.ht .ht-box input{flex:1;min-width:0;border:0;padding:0;min-height:0}.ht-box b{flex:1;font-weight:500}.ht .ht-box button{background:#243025;border-radius:7px;padding:4px 9px;font-size:12px}
+.ht-row{display:flex;flex-wrap:wrap;gap:7px}
+.ht .ht-chip{display:flex;align-items:center;gap:5px;border:1px solid #3b4a37;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}.ht .ht-chip.on{border-color:#d4a646;color:#e8bd5a;background:#d4a6461a}
+.ht-seg{display:flex;border:1px solid #33442f;border-radius:10px;padding:3px}.ht .ht-seg button{flex:1;border-radius:7px;padding:7px 0;font-size:12px;font-weight:700}.ht .ht-seg button.on{background:#2b3a2c}
+.ht-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ht-prizes{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.ht-prizes>div+div{border-left:1px solid #2f3d30}.ht-prizes small{color:#a9b0a0;font-size:11px}.ht-prizes>div>small:first-child{display:block}.ht-prizes b{font-size:15px;color:#e8bd5a}
+.ht-video{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}.ht-video span{flex:1}
+.ht .ht-switch{width:34px;height:19px;border-radius:999px;background:#39443a;position:relative}.ht .ht-switch::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff}.ht .ht-switch.on{background:#d49b32}.ht .ht-switch.on::after{left:17px}
+.ht-foot{padding:9px 13px;border-top:1px solid #2f3d30}.ht-foot p{margin:0 0 6px;color:#ff9b8a;font-size:12px}.ht .ht-foot button{width:100%;background:#d49b32;color:#14180f;border-radius:10px;padding:11px;font-weight:800}
+
+/* Play menu: everything between the header and the bottom bar, no scrolling */
+@media(max-width:900px){.king-shell .page-content:has(.play-layout[data-mode="Practice"]){position:fixed;left:0;right:0;top:var(--kg-top,60px);bottom:var(--kg-bottom,68px);margin:0 auto;padding:10px}}
+.king-shell .play-layout[data-mode="Practice"] .play-aside{gap:1.8dvh}
+.king-shell .play-layout[data-mode="Practice"] .aside-card{flex:1 1 0;max-height:none;padding:10px 16px}
+.king-shell .play-layout[data-mode="Practice"] .call-card{flex:0 0 auto;max-height:none;padding:10px 16px}
+.king-shell .play-switch.mini{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin:6px 0 0}
+.king-shell .play-switch.mini button{width:100%;padding:6px;border-radius:8px}
