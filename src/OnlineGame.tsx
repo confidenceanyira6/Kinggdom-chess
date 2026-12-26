@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, Crown, Gift, LogOut, MessageCircle, Mic, MicOff, Timer, User, Video, Wifi } from 'lucide-react';
+import { ChevronLeft, Crown, Gift, LogOut, Mic, MicOff, Timer, User, Video, VideoOff, SwitchCamera, Wifi } from 'lucide-react';
 import { Chess, type Square } from 'chess.js';
 import { supabase } from './lib/supabase';
 import './game.css';
@@ -19,9 +19,10 @@ function useCall(room: string, offerer: boolean, ready: boolean, note: (s: strin
   const [mine, setMine] = useState<MediaStream | null>(null);
   const [theirs, setTheirs] = useState<MediaStream | null>(null);
   const [live, setLive] = useState<'off' | 'asking' | 'incoming' | 'on'>('off');
-  const [chat, setChat] = useState<{ own: boolean; text: string }[]>([]);
   const [micOn, setMicOn] = useState(true);
-  const channel = useRef<any>(null), local = useRef<MediaStream | null>(null), pc = useRef<RTCPeerConnection | null>(null), facing = useRef('user');
+  const [camOn, setCamOn] = useState(true);
+  const [theirCamOn, setTheirCamOn] = useState(true);
+  const channel = useRef<any>(null), local = useRef<MediaStream | null>(null), pc = useRef<RTCPeerConnection | null>(null), facing = useRef('user'), cam = useRef(true);
   const send = (payload: object) => channel.current?.send({ type: 'broadcast', event: 'rtc', payload });
 
   useEffect(() => {
@@ -40,6 +41,7 @@ function useCall(room: string, offerer: boolean, ready: boolean, note: (s: strin
     }
     async function handle(m: any) {
       if (m.ready) {
+        send({ cam: cam.current });
         if (!offerer) { if (!m.reply) send({ ready: true, reply: true }); return; }
         offer = Date.now();
         const conn = await connect();
@@ -55,11 +57,11 @@ function useCall(room: string, offerer: boolean, ready: boolean, note: (s: strin
         if (m.sdp.type === 'offer') { await conn.setLocalDescription(await conn.createAnswer()); send({ sdp: conn.localDescription, n: offer }); }
       } else if (m.ice && m.n === offer) {
         if (pc.current?.remoteDescription) await pc.current.addIceCandidate(m.ice); else waiting.push(m.ice);
-      } else if (m.live === 'ask') setLive('incoming');
+      } else if (typeof m.cam === 'boolean') setTheirCamOn(m.cam);
+      else if (m.live === 'ask') setLive('incoming');
       else if (m.live === 'accept') setLive('on');
       else if (m.live === 'decline') { setLive('off'); note('Your opponent said not now.'); }
       else if (m.live === 'stop') setLive('off');
-      else if (m.chat) { setChat((c) => [...c.slice(-49), { own: false, text: String(m.chat) }]); note('Opponent: ' + String(m.chat).slice(0, 60)); }
       else if (m.bye) { setTheirs(null); setLive('off'); }
     }
     const ch = supabase.channel(`call-${room}`);
@@ -81,15 +83,20 @@ function useCall(room: string, offerer: boolean, ready: boolean, note: (s: strin
   }, [room, ready]);
 
   return {
-    mine, theirs, live, chat, micOn,
+    mine, theirs, live, micOn, camOn, theirCamOn,
     goLive() { if (live === 'on' || live === 'asking') { send({ live: 'stop' }); setLive('off'); } else { send({ live: 'ask' }); setLive('asking'); } },
     answer(yes: boolean) { send({ live: yes ? 'accept' : 'decline' }); setLive(yes ? 'on' : 'off'); },
     mute() { local.current?.getAudioTracks().forEach((t) => { t.enabled = !micOn; }); setMicOn(!micOn); },
-    say(text: string) { send({ chat: text }); setChat((c) => [...c.slice(-49), { own: true, text }]); },
+    camera() {
+      cam.current = !cam.current;
+      local.current?.getVideoTracks().forEach((t) => { t.enabled = cam.current; });
+      send({ cam: cam.current }); setCamOn(cam.current);
+    },
     async flip() {
       try {
         const next = facing.current === 'user' ? 'environment' : 'user';
         const track = (await navigator.mediaDevices.getUserMedia({ video: { facingMode: next } })).getVideoTracks()[0];
+        track.enabled = cam.current;
         const old = local.current?.getVideoTracks()[0];
         await pc.current?.getSenders().find((s) => s.track?.kind === 'video')?.replaceTrack(track);
         old?.stop(); facing.current = next;
@@ -108,8 +115,7 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   const [moves, setMoves] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [toast, setToast] = useState('');
-  const [sheet, setSheet] = useState<'' | 'chat' | 'quit'>('');
-  const [text, setText] = useState('');
+  const [sheet, setSheet] = useState<'' | 'quit'>('');
   const note = (s: string) => { setToast(s); window.setTimeout(() => setToast(''), 3500); };
 
   const load = useCallback(async () => {
@@ -189,20 +195,21 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   }
   const copy = () => { void navigator.clipboard?.writeText(id); note('Room code copied'); };
 
-  const panel = (stream: MediaStream | null, label: string, own: boolean) => (
-    <div className="kg-cam">
-      {stream ? <><Feed stream={stream} muted={own} /><span className="kg-live">● LIVE</span></> : <div className="kg-wait"><Video size={26} /><small>{game.status === 'waiting' ? 'Waiting for opponent' : own ? 'Camera off' : 'Connecting camera…'}</small>{game.status === 'waiting' && <button className="kg-pill" onClick={copy}>Copy invite code</button>}</div>}
+  const panel = (stream: MediaStream | null, label: string, own: boolean) => {
+    const off = own ? !call.camOn : !call.theirCamOn;
+    return <div className="kg-cam">
+      {stream ? <><Feed stream={stream} muted={own} />{off ? <div className="kg-off"><VideoOff size={26} /><small>Camera off</small></div> : <span className="kg-live">● LIVE</span>}</> : <div className="kg-wait"><Video size={26} /><small>{game.status === 'waiting' ? 'Waiting for opponent' : own ? 'Camera off' : 'Connecting camera…'}</small>{game.status === 'waiting' && <button className="kg-pill" onClick={copy}>Copy invite code</button>}</div>}
       <Wifi className="kg-wifi" size={22} />
       <span className="kg-name">● {label}</span>
-    </div>
-  );
+    </div>;
+  };
 
   return createPortal(
     <div className="kg">
       {!dual && <header className="kg-head"><button aria-label="Back" onClick={() => setSheet('quit')}><ChevronLeft /></button><b>{game.time_control === 'invite' ? 'Friend Match' : 'Quick Match'}</b><Crown /></header>}
       <div className={'kg-cams' + (dual ? ' dual' : '')}>
-        {panel(call.theirs, dual ? 'Player 2' : 'Opponent', false)}
-        {dual && panel(call.mine, 'Player 1', true)}
+        {panel(call.theirs, dual ? (white ? 'Player 2' : 'Player 1') : 'Opponent', false)}
+        {dual && panel(call.mine, white ? 'Player 1 (You)' : 'Player 2 (You)', true)}
         {game.mode !== 'tournament' && call.theirs && <button className="kg-golive" onClick={call.goLive}>{call.live === 'on' ? 'Stop Live' : call.live === 'asking' ? 'Asking… cancel' : 'Go Live'}</button>}
       </div>
       <div className="kg-status">
@@ -222,16 +229,15 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
         })}
       </div></div>
       <nav className="kg-ctl">
-        <button onClick={call.flip}><em><Video /></em>Switch Camera</button>
+        <button onClick={call.flip}><em><SwitchCamera /></em>Switch Camera</button>
         <button onClick={call.mute}><em>{call.micOn ? <Mic /> : <MicOff />}</em>{call.micOn ? 'Mute' : 'Unmute'}</button>
-        <button onClick={() => setSheet('chat')}><em><MessageCircle /></em>Chat</button>
+        <button onClick={call.camera}><em>{call.camOn ? <Video /> : <VideoOff />}</em>{call.camOn ? 'Camera Off' : 'Camera On'}</button>
         <button onClick={() => note('Gifts are not available yet: payments are not connected.')}><em className="gift"><Gift /></em>Send Gift</button>
         <button className="quit" onClick={() => setSheet('quit')}><LogOut />Quit Match</button>
       </nav>
       {toast && <p className="kg-toast">{toast}</p>}
       {preview && <button className="kg-toast" onClick={() => { setPreview(''); setPath([]); }}>Undo capture</button>}
       {call.live === 'incoming' && <div className="kg-sheet"><b>Your opponent wants to go live</b><button onClick={() => call.answer(true)}>Accept</button><button onClick={() => call.answer(false)}>Not now</button></div>}
-      {sheet === 'chat' && <div className="kg-sheet"><div className="kg-msgs">{call.chat.map((m, k) => <p key={k}>{m.own ? 'You' : 'Opponent'}: {m.text}</p>)}</div><form onSubmit={(e) => { e.preventDefault(); if (text.trim()) call.say(text.trim()); setText(''); }}><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message" /><button>Send</button></form><button onClick={() => setSheet('')}>Close</button></div>}
       {sheet === 'quit' && <div className="kg-sheet"><b>Quit this match?</b>{(game.status === 'waiting' || game.status === 'active') && <button onClick={resign}>{game.status === 'waiting' ? 'Cancel room' : 'Resign and quit'}</button>}<button onClick={onLeave}>Leave screen</button><button onClick={() => setSheet('')}>Keep playing</button></div>}
       {game.status === 'completed' && <div className="kg-sheet"><b>{game.result === 'draw' ? 'Draw' : game.winner_id === me ? 'You won' : 'You lost'}</b><button onClick={onLeave}>Return to Kinggdom</button></div>}
     </div>,

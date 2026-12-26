@@ -1,6 +1,6 @@
 .kg.kg-lobby{background:#000b}
 .kg-ai{font-size:54px;line-height:1;color:#e0c17c}.kg select{background:#111;color:#fff;border:1px solid #8a662c;border-radius:8px;padding:4px 8px}
-.kg .kg-cam video.half{width:200%;max-width:none;transform:scaleX(-1)}.kg .kg-cam video.left{left:0}.kg .kg-cam video.right{left:-100%}
+.kg .kg-cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .kg .chess-board,.kg .checkers-board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);margin:0;border:4px solid #e0a52c;border-radius:12px}
 .kg button.chess-square,.kg button.checker-square{min-height:0}.kg .chess-square span{font-size:min(9.5cqw,9.5cqh)}
 .kg button.sq-light{background:#ead3a7}.kg button.sq-dark{background:#a5764e}.kg button.checker-light{background:#f0e4bf}.kg button.checker-dark{background:#a95b32}
