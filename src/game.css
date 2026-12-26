@@ -1,0 +1,31 @@
+.kg{position:fixed;inset:0;z-index:200;height:100dvh;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:#0d0d0f;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;font-family:Manrope,sans-serif}
+.kg button{font:inherit;color:#fff;border:0;background:none;cursor:pointer}
+.kg-head{display:flex;justify-content:space-between;align-items:center;font-size:17px}.kg-head>svg{color:#f2b62c;width:30px;height:30px}
+.kg-cams{position:relative;flex:0 0 27dvh;display:grid;gap:10px;min-height:0}.kg-cams.dual{flex-basis:23dvh;grid-template-columns:1fr 1fr}
+.kg-cam{position:relative;overflow:hidden;border:2px solid #d99f2b;border-radius:14px;background:#1b1a18;min-height:0}.kg-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kg-wait{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#d9b66d}
+.kg-live,.kg-name,.kg-wifi{position:absolute;z-index:1}.kg-live{top:8px;left:8px;background:#e01b24;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800}.kg-wifi{top:8px;right:8px;color:#2fd158}.kg-name{left:8px;bottom:8px;background:#000a;border-radius:8px;padding:5px 9px;font-size:12px}
+.kg .kg-golive,.kg .kg-pill{background:#d4a017;color:#111;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:800}.kg .kg-golive{position:absolute;right:8px;bottom:8px;z-index:2}
+.kg-status{display:flex;gap:7px}.kg-status>span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #8a662c;border-radius:12px;padding:9px 4px;font-size:12px;font-weight:800;white-space:nowrap}.kg-status>.kg-turn{background:#0b2c85;border-color:#2a5bd7}
+.kg .kg-code{font:10px monospace;color:#aaa;text-align:center}
+.kg-area{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.kg-board{width:min(100cqw,110cqh);height:min(100cqh,100cqw);display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));border:4px solid #e0a52c;border-radius:12px;overflow:hidden}
+.kg .kg-board button{display:grid;place-items:center;padding:0;min-width:0;min-height:0;font-size:min(9.5cqw,9.5cqh);line-height:1}.kg .kg-board button.light{background:#ead3a7}.kg .kg-board button.dark{background:#a5764e}.kg .kg-board button.sel{box-shadow:inset 0 0 0 3px #2ecc71}
+.kg-board .wp{color:#fff;text-shadow:0 0 3px #000,0 1px 1px #000}.kg-board .bp{color:#111}.kg-board i{width:76%;height:76%;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.6em;color:#ffd700}.kg-board i.red{background:#c0392b}.kg-board i.black{background:#1b1b1b}
+.kg-ctl{display:flex;gap:4px}.kg .kg-ctl button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;font-size:10px;line-height:1.2}.kg-ctl em{width:46px;height:46px;border-radius:50%;border:1px solid #444;background:#1a1a1e;display:grid;place-items:center}.kg-ctl em.gift{color:#f2b62c}.kg .kg-ctl button.quit{flex:1.4;justify-content:center;background:#c5161d;border-radius:14px;font-weight:800;font-size:12px}
+.kg .kg-toast{position:absolute;left:16px;right:16px;bottom:96px;background:#26382b;border-radius:10px;padding:10px;font-size:12px;text-align:center;z-index:5}
+.kg-sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1a1e;border-top:2px solid #d99f2b;border-radius:16px 16px 0 0;text-align:center}.kg .kg-sheet button{border:1px solid #6b5531;border-radius:10px;padding:10px}.kg-sheet form{display:flex;gap:8px}.kg-sheet input{flex:1;min-width:0;border-radius:10px;padding:10px;border:0}.kg-msgs{max-height:30dvh;overflow:auto;text-align:left;font-size:13px}
+
+/* Play menu: one fixed, non-scrolling screen */
+.king-shell .page-content:has(.play-layout[data-mode="Practice"]){overflow:hidden;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
+.king-shell .page-content:has(.play-layout[data-mode="Practice"]) .page-heading,.king-shell .main-column:has(.play-layout[data-mode="Practice"]) .footer{display:none}
+.king-shell .play-layout[data-mode="Practice"]{flex:1;min-height:0;width:100%}
+.king-shell .play-layout[data-mode="Practice"] .play-aside{height:100%;display:flex;flex-direction:column;gap:2.6dvh}
+.king-shell .play-layout[data-mode="Practice"] .aside-card{flex:2.2 1 0;min-height:0;max-height:380px;display:flex;flex-direction:column;margin:0;padding:12px 17px}
+.king-shell .play-layout[data-mode="Practice"] .aside-card>h3{margin:5px 0 8px;font-size:min(20px,3dvh)}
+.king-shell .play-layout[data-mode="Practice"] .aside-card>button:not(.gold-btn){flex:1 1 0;min-height:0;padding:0}
+.king-shell .play-layout[data-mode="Practice"] .call-card{flex:1 1 0;max-height:180px;align-items:flex-start;justify-content:center;overflow:hidden}
+.king-shell .play-layout[data-mode="Practice"] .call-card h3{margin:4px 0;font-size:min(19px,2.8dvh)}
+.king-shell .play-layout[data-mode="Practice"] .call-card p{margin:2px 0 6px}
+.king-shell .play-layout[data-mode="Practice"] .call-card>svg{flex:0 0 auto;height:22px}
+@media(max-height:640px){.king-shell .play-layout[data-mode="Practice"] .call-card p,.king-shell .play-layout[data-mode="Practice"] .call-card>svg{display:none}}
