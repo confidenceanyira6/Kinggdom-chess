@@ -84,3 +84,43 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden}
  .feature-card p{font-size:7px}
  .quick-stats b{font-size:16px}
 }
+
+
+/* Kingdom Chess: fixed mode-selection screen and reference-style match header */
+.play-layout[data-mode="Practice"]{display:block;min-height:0;height:100%}
+.play-layout[data-mode="Practice"] .play-main{display:none}
+.play-layout[data-mode="Practice"] .play-aside{display:block;width:100%;max-width:760px;margin:0 auto}
+.play-layout[data-mode="Practice"] .aside-card{padding:22px 24px;border-radius:18px}
+.play-layout[data-mode="Practice"] .aside-card h3{font-size:25px;margin:12px 0 16px}
+.play-layout[data-mode="Practice"] .aside-card>button:not(.gold-btn){min-height:68px;padding:14px 0;gap:14px}
+.play-layout[data-mode="Practice"] .aside-card>button b{font-size:13px}
+.play-layout[data-mode="Practice"] .aside-card>button small{font-size:11px}
+.play-layout[data-mode="Practice"] .call-card{margin-top:18px;min-height:190px}
+.play-layout[data-mode="Practice"] .call-card>svg{width:28px;height:28px}
+.play-layout[data-mode="Practice"] .call-card p{font-size:12px}
+.page-content:has(.play-layout[data-mode="Practice"]){overflow:hidden!important;overscroll-behavior:none}
+.match-camera-layout{position:relative;display:grid;gap:12px;margin:0 0 12px}
+.match-camera-layout.one-camera{grid-template-columns:minmax(0,1fr)}
+.match-camera-layout.two-camera{grid-template-columns:repeat(2,minmax(0,1fr))}
+.match-camera-card{position:relative;min-width:0;min-height:150px;border:2px solid #d9b66d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(circle at 50% 20%,#68513a,#202a22 75%);box-shadow:0 7px 22px #0006}
+.self-camera{background:radial-gradient(circle at 50% 20%,#5b5a87,#202a32 75%)}
+.camera-label{position:absolute;left:10px;top:9px;padding:5px 9px;border-radius:6px;background:#172018cc;color:#f1d58c;font-size:9px;font-weight:900;letter-spacing:1px}
+.camera-face{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#d9b66d;color:#172018;font-size:31px;font-weight:900;border:3px solid #f0d79c;box-shadow:0 4px 16px #0008}
+.self-camera .camera-face{background:#eee5d1}
+.match-camera-card>b{font-size:12px;color:#fff}
+.match-camera-card>small{font-size:9px;color:#d2d9cf}
+.camera-live-toggle{grid-column:1/-1;justify-self:end;border:1px solid #d9b66d;border-radius:9px;padding:9px 15px;background:#d9b66d;color:#172018;font-size:10px;font-weight:900}
+@media(max-width:760px){
+ .play-layout[data-mode="Practice"]{height:100%;overflow:hidden}
+ .play-layout[data-mode="Practice"] .play-aside{display:block;height:100%;overflow:hidden}
+ .play-layout[data-mode="Practice"] .aside-card{padding:15px 17px;margin-bottom:10px}
+ .play-layout[data-mode="Practice"] .aside-card h3{font-size:22px;margin:8px 0 12px}
+ .play-layout[data-mode="Practice"] .aside-card>button:not(.gold-btn){min-height:58px;padding:10px 0}
+ .play-layout[data-mode="Practice"] .aside-card>button b{font-size:11px}
+ .play-layout[data-mode="Practice"] .aside-card>button small{font-size:9px}
+ .play-layout[data-mode="Practice"] .call-card{min-height:140px;margin-top:10px}
+ .play-layout[data-mode="Practice"] .call-card h3{font-size:20px}
+ .play-layout[data-mode="Practice"] .call-card p{font-size:10px;margin:5px 0 10px}
+ .match-camera-card{min-height:116px;border-radius:12px}
+ .camera-face{width:48px;height:48px;font-size:24px}
+}
