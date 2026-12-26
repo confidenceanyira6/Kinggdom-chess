@@ -1,0 +1,11 @@
+.jt-open,.jt .jt-main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:11px;background:#d49b32;color:#14180f;padding:13px;font:inherit;font-weight:800;cursor:pointer}
+.jt-open{margin-bottom:12px}
+.jt{position:fixed;left:0;right:0;top:var(--kg-top,60px);bottom:var(--kg-bottom,68px);z-index:60;overflow-y:auto;box-sizing:border-box;padding:12px 13px;display:flex;flex-direction:column;gap:10px;background:#111a14;color:#f4eedc;font-family:Manrope,sans-serif}
+.jt>*{flex-shrink:0}.jt header{display:flex;align-items:center;gap:8px}.jt h2{margin:0;font:700 20px 'Playfair Display',serif}
+.jt button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}.jt .jt-main{color:#14180f;background:#d49b32}.jt .jt-main:disabled{opacity:.5}
+.jt section{border:1px solid #2f3d30;border-radius:14px;padding:12px;background:#17221a;display:flex;flex-direction:column;gap:9px}
+.jt h4{margin:0;color:#d4a646;font-size:11px;letter-spacing:2px}.jt ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6}
+.jt input{box-sizing:border-box;width:100%;min-height:46px;text-align:center;letter-spacing:5px;font-size:18px;border-radius:10px;border:1px solid #33442f;background:#111b14;color:#f4eedc}
+.jt-event{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#a9b0a0}.jt-event b{font-size:15px;color:#f4eedc}
+.jt p{margin:0;font-size:12.5px;text-align:center;color:#e8bd5a}
+.jt .jt-code{display:flex;justify-content:space-between;border:1px solid #33442f;border-radius:10px;padding:10px;font-size:13px}.jt-code b{letter-spacing:3px;color:#e8bd5a}
