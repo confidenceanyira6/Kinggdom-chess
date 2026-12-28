@@ -1,0 +1,16 @@
+.king-shell .page-content:has(.profile-hero) .profile-hero{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:14px;border:1px solid #26362a;border-radius:16px;background:#142018;text-align:left}
+.king-shell .profile-hero .big-avatar{width:72px;height:72px;border-radius:16px;background:#d8b469;color:#14180f;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0}
+.king-shell .profile-hero h2{margin:4px 0;font-size:24px}.king-shell .profile-hero p{margin:0;font-size:11.5px;color:#9aa293}
+.king-shell .profile-hero>button,.king-shell .profile-hero>.guest-auth-actions{grid-column:1/-1;width:100%;margin-top:10px}
+.king-shell .profile-hero>button{padding:14px;border:1px solid #6b5c33;border-radius:11px;background:transparent;color:#e9d9ad;font-weight:800}
+.king-shell .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;background:none;border:0}
+.king-shell .profile-stats>div{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid #26362a;border-radius:14px;background:#142018;text-align:left}
+.king-shell .profile-stats span{font-size:10px;letter-spacing:2px}.king-shell .profile-stats b{font-size:21px}.king-shell .profile-stats small{font-size:11px;color:#7f877a}
+.king-shell .profile-actions{display:flex;flex-direction:column;gap:10px;background:none;border:0}
+.pf-slot{display:contents}
+.king-shell .profile-actions button{display:flex;align-items:center;gap:16px;width:100%;min-height:62px;padding:0 18px;border:1px solid #26362a;border-radius:14px;background:#142018;color:#e8e6da;font-size:14px;text-align:left}
+.king-shell .profile-actions button>svg:first-child{width:28px;height:28px;color:#d8b469}
+.king-shell .profile-actions button>svg:last-child{margin-left:auto;width:18px;height:18px;color:#e8e6da}
+.king-shell .profile-actions .pf-badge{margin-left:auto;padding:5px 11px;border-radius:999px;background:#d8b46922;color:#e8bd5a;font-size:12px}
+.king-shell .profile-actions .pf-badge+svg{margin-left:0}
+.pf-gifts{display:flex;flex-direction:column;gap:6px;padding:10px 18px;border:1px solid #26362a;border-radius:14px;background:#142018;color:#c3c8b9;font-size:13px}.pf-gifts div{display:flex;justify-content:space-between}
