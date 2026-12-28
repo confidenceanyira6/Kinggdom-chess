@@ -1,0 +1,13 @@
+.king-shell .page-content:has(>.pm)>:not(:first-child):not(.pm):not(.toast){display:none}
+.pm{display:flex;flex-direction:column;gap:12px;color:#f4eedc;font-family:Manrope,sans-serif}.pm *{box-sizing:border-box}
+.pm h4{margin:0;color:#d4a646;font-size:12px;letter-spacing:2.5px}.pm p{margin:0}.pm-lead{font-size:15px;line-height:1.5}
+.pm article{position:relative;border:1px solid #38492f;border-radius:14px;background:#142018;padding:13px}
+.pm .pm-1{border:2px solid #d4ab38;box-shadow:0 0 14px #d4ab3844}
+.pm-tags{display:flex;gap:7px}.pm-tags span{font-size:10px;font-weight:800;border:1px solid #4a5a40;border-radius:5px;padding:2px 7px}.pm-1 .pm-tags span,.pm-2 .pm-tags span:first-child{background:#d4ab38;color:#14180f;border-color:#d4ab38}
+.pm-price{position:absolute;top:13px;right:13px;text-align:right;font-size:13px;color:#c3c8b9}.pm-price b{font-size:21px;color:#f4eedc}.pm-price small{display:block;font-size:11px}
+.pm h3{margin:8px 0;font-size:17px}
+.pm ul{margin:0;padding:0;list-style:none;font-size:11.5px;line-height:1.9}.pm li::before{content:'\2713';color:#d4a646;margin-right:8px}
+.pm article>button{display:block;margin:8px 0 0 auto;border:0;border-radius:9px;padding:9px 16px;background:#d4ab38;color:#14180f;font:800 13px Manrope,sans-serif;cursor:pointer}
+.pm .pm-2>button{background:transparent;border:1px solid #8a7430;color:#e8bd5a}
+.pm-badge{position:absolute;right:14px;top:66px}
+.pm-note{text-align:center;font-size:12.5px;color:#e8bd5a}.pm-foot{text-align:center;font-size:11.5px;color:#a9b0a0}
