@@ -13,6 +13,7 @@ export default function HostTournament() {
   const [format, setFormat] = useState('arena');
   const [time, setTime] = useState('3+2');
   const [custom, setCustom] = useState(false);
+  const [starts, setStarts] = useState('');
   const [fee, setFee] = useState('5');
   const [players, setPlayers] = useState(16);
   const [pool, setPool] = useState('100');
@@ -47,6 +48,7 @@ export default function HostTournament() {
   async function create() {
     const name = title.trim(), entry = Number(fee || 0), prize = Number(pool || 0);
     if (name.length < 3) return setError('Enter a tournament name.');
+    if (!starts || new Date(starts).getTime() <= Date.now()) return setError('Choose a start date and time in the future.');
     if (!(entry >= 0) || !(prize >= 0)) return setError('Fee and prize pool must be 0 or more.');
     if (!/^\d{1,3}\+\d{1,2}$/.test(time)) return setError('Write the custom time like 15+10.');
     setBusy(true); setError('');
@@ -54,10 +56,11 @@ export default function HostTournament() {
       host_id: user.current, title: name, description: 'Game: ' + (game === 'chess' ? 'Chess' : 'Checkers'), game_type: game,
       format: format === 'knockout' ? 'single_elimination' : format, time_control: time, max_players: players,
       registration_fee: entry, prize_pool: prize, currency: 'USD', video_enabled: video,
+      starts_at: new Date(starts).toISOString(),
     });
     setBusy(false);
     if (error) return setError(error.message);
-    setOpen(false); setTitle('');
+    setOpen(false); setTitle(''); setStarts('');
     const nav = document.querySelectorAll<HTMLButtonElement>('.mobile-nav button');
     nav[0]?.click();
     setTimeout(() => nav[3]?.click(), 50);
@@ -77,6 +80,7 @@ export default function HostTournament() {
         </div></section>
         <section><h4>TOURNAMENT DETAILS</h4>
           <label>Tournament Name<input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Kinggdom Blitz Cup 🏆" /></label>
+          <label>Start date and time<input type="datetime-local" style={{ colorScheme: 'dark' }} value={starts} onChange={(e) => setStarts(e.target.value)} /></label>
           <label>Format</label>
           <div className="ht-seg">{['arena', 'swiss', 'knockout'].map((f) => <button key={f} className={on(format === f)} onClick={() => setFormat(f)}>{f[0].toUpperCase() + f.slice(1)}</button>)}</div>
           <div className="ht-row">
