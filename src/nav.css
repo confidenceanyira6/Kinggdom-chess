@@ -4,3 +4,6 @@
 .mobile-nav button span{font-size:10.5px!important;font-weight:700!important;letter-spacing:0}
 .mobile-nav button.active{color:#ffd36b!important}
 .mobile-nav button.active svg{background:#ffd36b20;border-radius:8px;padding:2px;width:25px!important;height:25px!important;margin:-1.5px}
+
+/* Floating "Play online" button removed. */
+.cx-fab{display:none!important}
