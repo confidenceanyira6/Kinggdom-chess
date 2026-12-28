@@ -1,0 +1,8 @@
+.king-shell .page-content:has(.wk)>:not(.wk):not(.page-heading):not(.toast){display:none}
+.wk{display:flex;flex-direction:column;gap:10px}
+.wk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wk-two>div,.wk section{display:flex;flex-direction:column;gap:7px;border:1px solid #38492f;border-radius:14px;padding:12px;background:#17221a;color:#f4eedc}
+.wk small,.wk h4{margin:0;color:#d4a646;font-size:11px;letter-spacing:1.5px}.wk b{font-size:24px}.wk span{font-size:11.5px;color:#a9b0a0}
+.wk input{min-height:40px;border:1px solid #3b4a37;border-radius:10px;background:#111b14;color:#f4eedc;padding:0 10px;font:inherit}
+.wk button{border:0;border-radius:10px;padding:11px;background:#d49b32;color:#14180f;font:inherit;font-weight:800}.wk button:disabled{opacity:.5}
+.wk p{margin:0;text-align:center;color:#b8862b}
