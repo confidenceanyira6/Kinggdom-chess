@@ -27,7 +27,6 @@ export default function HostTournament() {
   const [players, setPlayers] = useState(16);
   const [pool, setPool] = useState('100');
   const [video, setVideo] = useState(true);
-  const [info, setInfo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const user = useRef('');
@@ -76,7 +75,8 @@ export default function HostTournament() {
   }
 
   if (!open) return null;
-  const share = (p: number) => `$${((Number(pool) || 0) * p / 100).toFixed(2).replace('.00', '')}`;
+  // 5% of the prize pool goes to the game; the winners share the other 95%.
+  const share = (p: number) => `$${((Number(pool) || 0) * 0.95 * p / 100).toFixed(2).replace('.00', '')}`;
   const on = (v: boolean) => (v ? 'on' : '');
   const dateText = new Date(`${date}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const timeText = new Date(`${date}T${clock}`).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -95,10 +95,9 @@ export default function HostTournament() {
           <label>Game Mode</label>
           <div className="ht-three">{['arena', 'swiss', 'knockout'].map((f) => <button key={f} className={'ht-chip ' + on(format === f)} onClick={() => setFormat(f)}>{f[0].toUpperCase() + f.slice(1)}</button>)}</div>
           <div className="ht-two">
-            <label>Entry Fee<span className="ht-box">$<input type="number" inputMode="decimal" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /><span className="ht-fee">Game Fee<b>5%</b></span><button aria-label="About the game fee" onClick={() => setInfo(!info)}><Info size={14} /></button></span></label>
+            <label>Entry Fee<span className="ht-box">$<input type="number" inputMode="decimal" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /><span className="ht-fee">Game Fee<b>Free</b></span></span></label>
             <label>Max Players<span className="ht-box"><b>{players}</b><button onClick={() => setPlayers(Math.max(2, players - 2))}>−</button><button onClick={() => setPlayers(Math.min(512, players + 2))}>+</button></span></label>
           </div>
-          {info && <small>The platform’s game fee is 5%. No money is collected in the app yet.</small>}
         </section>
         <section><h4>SCHEDULE</h4><div className="ht-two">
           <label>Start Date<Picker type="date" value={date} onChange={setDate}><Calendar size={15} /><span>{dateText}</span><ChevronDown size={15} /></Picker></label>
@@ -118,7 +117,9 @@ export default function HostTournament() {
         <section><h4>PRIZE POOL</h4><div className="ht-pool">
           <label>Total Prize Pool (USD)<span className="ht-box">$<input type="number" inputMode="decimal" min="0" value={pool} onChange={(e) => setPool(e.target.value)} /></span></label>
           {([['1st Place', 60, '#e8bd5a'], ['2nd Place', 25, '#c9ced6'], ['3rd Place', 15, '#cd8a52']] as const).map(([n, p, c]) => <div key={n}><small><Trophy size={12} color={c} /> {n}</small><span style={{ color: c }}>{p}%</span><b style={{ color: c }}>{share(p)}</b></div>)}
-        </div></section>
+        </div>
+          <div className="ht-note"><Info size={16} /><small>5% of the prize pool goes to the game. The remaining 95% is shared among the winners.</small></div>
+        </section>
         <section><h4>FACE-TO-FACE VIDEO</h4>
           <div className="ht-video"><Video size={18} /><span>Enable voice & video lobby</span><button role="switch" aria-checked={video} aria-label="Video lobby" className={'ht-switch ' + on(video)} onClick={() => setVideo(!video)} /></div>
         </section>

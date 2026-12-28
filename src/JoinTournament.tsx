@@ -69,10 +69,12 @@ export default function JoinTournament() {
     ['Start time', starts ? starts.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : 'Not set by host'],
     ['Max players', String(event.max_players)],
     ['Entry fee', money(Number(event.registration_fee || 0))],
+    ['Game fee', 'Free'],
     ['Prize pool', money(pool)],
-    ['1st place (60%)', money(pool * 0.6)],
-    ['2nd place (25%)', money(pool * 0.25)],
-    ['3rd place (15%)', money(pool * 0.15)],
+    ['Game share (5%)', money(pool * 0.05)],
+    ['1st place (60% of the rest)', money(pool * 0.95 * 0.6)],
+    ['2nd place (25% of the rest)', money(pool * 0.95 * 0.25)],
+    ['3rd place (15% of the rest)', money(pool * 0.95 * 0.15)],
     ['Video lobby', event.video_enabled ? 'On' : 'Off'],
   ] : [];
 
@@ -106,6 +108,7 @@ export default function JoinTournament() {
             <li>Play your own games. No engines or outside help.</li>
             <li>Standard rules of the chosen game apply.</li>
             <li>Both players' cameras are shown during tournament matches.</li>
+            <li>5% of the prize pool goes to the game. The remaining 95% is shared among the winners.</li>
             <li>Entry fees and prizes are listed only. No money is collected or paid in the app yet.</li>
           </ol>
         </section>}
