@@ -35,9 +35,13 @@ export default function Wallet() {
   useEffect(() => {
     setBal({ wallet: 0, coins: 0 }); setHost(false); setMessage('');
     if (!slot || !me) return;
-    supabase!.rpc('my_wallet').then(({ data, error }) => { if (error) setMessage(error.message); else setBal(data); });
+    const load = () => supabase!.rpc('my_wallet').then(({ data }) => { if (data) setBal(data); });
+    load();
+    // Gifts received while this page is open appear within a few seconds.
+    const timer = setInterval(load, 4000);
     // Only tournament hosts see the gift split.
     supabase!.from('tournaments').select('id').eq('host_id', me).limit(1).then(({ data }) => setHost(!!data?.length));
+    return () => clearInterval(timer);
   }, [slot, me]);
 
   async function run(fn: string, args: object, done: string) {
@@ -50,8 +54,7 @@ export default function Wallet() {
 
   if (!slot) return null;
   const want = Math.max(0, Number(amount) || 0);
-  const charge = Math.round(want) / 100 === want / 100 ? want * 0.01 : Math.round(want + Number.EPSILON) * 0.01;
-  const fee = Number((want * 0.01).toFixed(2)) || (charge && 0);
+  const fee = Number((want * 0.01).toFixed(2));
   return createPortal(<>
     <div className="wk-two">
       <div><small>WALLET BALANCE</small><b>${Number(bal.wallet).toFixed(2)}</b><span>Deposits and gifts received. You can withdraw this.</span></div>

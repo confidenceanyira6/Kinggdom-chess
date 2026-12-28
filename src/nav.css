@@ -7,3 +7,7 @@
 
 /* Floating "Play online" button removed. */
 .cx-fab{display:none!important}
+
+/* Watch screen: the old preview gift button is replaced by real host gifts. */
+.spectator-gifts>button:last-child{display:none}
+.tg{display:flex;flex-direction:column;gap:6px;margin-top:8px}.tg select{min-height:38px;border-radius:9px;background:#111b14;color:#f4eedc;border:1px solid #3b4a37;padding:0 8px}
