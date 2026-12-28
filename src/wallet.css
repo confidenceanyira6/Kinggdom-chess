@@ -1,4 +1,6 @@
 .king-shell .page-content:has(.wk)>:not(.wk):not(.page-heading):not(.toast){display:none}
+/* The gift split is for hosts only, so hide the old public notice on the watch screen. */
+.king-shell .spectator-revenue{display:none}
 .wk{display:flex;flex-direction:column;gap:10px}
 .wk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wk-two>div,.wk section{display:flex;flex-direction:column;gap:7px;border:1px solid #38492f;border-radius:14px;padding:12px;background:#17221a;color:#f4eedc}

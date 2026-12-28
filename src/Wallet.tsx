@@ -7,6 +7,7 @@ import './wallet.css';
 export default function Wallet() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [me, setMe] = useState('');
+  const [host, setHost] = useState(false);
   const [bal, setBal] = useState({ wallet: 0, coins: 0 });
   const [coins, setCoins] = useState('100');
   const [to, setTo] = useState('');
@@ -32,8 +33,11 @@ export default function Wallet() {
   }, []);
 
   useEffect(() => {
-    setBal({ wallet: 0, coins: 0 }); setMessage('');
-    if (slot && me) supabase!.rpc('my_wallet').then(({ data, error }) => { if (error) setMessage(error.message); else setBal(data); });
+    setBal({ wallet: 0, coins: 0 }); setHost(false); setMessage('');
+    if (!slot || !me) return;
+    supabase!.rpc('my_wallet').then(({ data, error }) => { if (error) setMessage(error.message); else setBal(data); });
+    // Only tournament hosts see the gift split.
+    supabase!.from('tournaments').select('id').eq('host_id', me).limit(1).then(({ data }) => setHost(!!data?.length));
   }, [slot, me]);
 
   async function run(fn: string, args: object, done: string) {
@@ -45,13 +49,16 @@ export default function Wallet() {
   }
 
   if (!slot) return null;
+  const want = Math.max(0, Number(amount) || 0);
+  const charge = Math.round(want) / 100 === want / 100 ? want * 0.01 : Math.round(want + Number.EPSILON) * 0.01;
+  const fee = Number((want * 0.01).toFixed(2)) || (charge && 0);
   return createPortal(<>
     <div className="wk-two">
       <div><small>WALLET BALANCE</small><b>${Number(bal.wallet).toFixed(2)}</b><span>Deposits and gifts received. You can withdraw this.</span></div>
       <div><small>COIN BALANCE</small><b>🪙 {bal.coins}</b><span>For sending gifts. Cannot be withdrawn.</span></div>
     </div>
     {message && <p role="status">{message}</p>}
-    <section><h4>DEPOSIT</h4><button disabled>Deposits are not open yet</button></section>
+    <section><h4>DEPOSIT</h4><button disabled>Deposits are not open yet</button><span>Deposit charge: free.</span></section>
     <section><h4>BUY COINS (100 coins = $1)</h4>
       <input type="number" min="100" value={coins} onChange={(e) => setCoins(e.target.value)} />
       <button disabled={busy} onClick={() => run('buy_coins', { p_coins: Math.floor(Number(coins)) }, 'Coins added.')}>Buy from wallet balance</button></section>
@@ -59,11 +66,11 @@ export default function Wallet() {
       <input value={to} placeholder="Player username" onChange={(e) => setTo(e.target.value)} />
       <input type="number" min="10" value={gift} onChange={(e) => setGift(e.target.value)} />
       <button disabled={busy} onClick={() => run('send_gift', { p_username: to, p_coins: Math.floor(Number(gift)) }, 'Gift sent.')}>Send coins</button>
-      <span>The player receives 70% of the value in dollars.</span></section>
+      {host && <span>Host rule: the player receives 70% of the gift. The remaining 30% is Kinggdom's charge.</span>}</section>
     <section><h4>WITHDRAW</h4>
       <input type="number" min="1" value={amount} placeholder="Amount in $" onChange={(e) => setAmount(e.target.value)} />
       <input value={account} placeholder="Bank name and account number" onChange={(e) => setAccount(e.target.value)} />
-      <button disabled={busy} onClick={() => run('request_withdrawal', { p_amount: Number(amount), p_account: account }, 'Withdrawal requested. It is pending.')}>Request withdrawal</button>
-      <span>1% fee. Wallet balance only.</span></section>
+      <span>Withdrawal fee: 1%{want > 0 && ` ($${fee.toFixed(2)}). You receive $${(want - fee).toFixed(2)}.`}</span>
+      <button disabled={busy} onClick={() => run('request_withdrawal', { p_amount: want, p_account: account }, 'Withdrawal requested. It is pending.')}>Request withdrawal</button></section>
   </>, slot);
 }
