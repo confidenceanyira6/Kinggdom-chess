@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { ChevronLeft, Crown, Gift, LogOut, Mic, MicOff, Timer, User, Video, VideoOff, SwitchCamera, Wifi } from 'lucide-react';
 import { Chess, type Square } from 'chess.js';
 import { supabase } from './lib/supabase';
+import { START, legalMoves } from './draughts10';
 import './game.css';
+import './draughts.css';
 
 type Row = any;
-const START = Array.from({ length: 64 }, (_, i) => { const r = Math.floor(i / 8), c = i % 8; return (r + c) % 2 && r < 3 ? 'b' : (r + c) % 2 && r > 4 ? 'r' : '.'; }).join('');
 const GLYPH: Record<string, string> = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F\uFE0E' };
 
 function Feed({ stream, muted }: { stream: MediaStream | null; muted?: boolean }) {
@@ -110,7 +111,6 @@ function useCall(room: string, offerer: boolean, ready: boolean, note: (s: strin
 export default function OnlineGame({ id, me, onLeave }: { id: string; me: string; onLeave: () => void }) {
   const [game, setGame] = useState<Row>(null);
   const [path, setPath] = useState<number[]>([]);
-  const [preview, setPreview] = useState('');
   const [busy, setBusy] = useState(false);
   const [moves, setMoves] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -140,10 +140,14 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   if (!game) return createPortal(<div className="kg"><p>Loading game…</p><button className="kg-pill" onClick={onLeave}>Back</button></div>, document.body);
 
   const isChess = game.game_type === 'chess';
+  const size = isChess ? 8 : 10;
   const myTurn = game.status === 'active' && (game.turn === 'w') === white;
   const chess = isChess ? new Chess(game.fen === 'start' ? undefined : game.fen) : null;
-  const board: string = isChess ? '' : preview || (game.fen === 'start' ? START : game.fen);
-  const order = Array.from({ length: 64 }, (_, i) => (white ? i : 63 - i));
+  const board: string = isChess ? '' : game.fen === 'start' ? START : game.fen;
+  // During a multiple capture, show the piece on the last square tapped.
+  const shown = board.split('');
+  if (!isChess && path.length > 1) { shown[path[path.length - 1]] = shown[path[0]]; shown[path[0]] = '.'; }
+  const order = Array.from({ length: size * size }, (_, i) => (white ? i : size * size - 1 - i));
   const square = (i: number) => ('abcdefgh'[i % 8] + (8 - Math.floor(i / 8))) as Square;
   const dual = game.mode === 'tournament' || call.live === 'on';
   const since = game.status === 'active' ? Math.max(0, Math.floor((now - Date.parse(game.updated_at || game.started_at)) / 1000)) : 0;
@@ -157,17 +161,7 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
       note(body?.error ?? res.error.message);
     }
     await load();
-    setPath([]); setPreview(''); setBusy(false);
-  }
-  function canJump(b: string[], i: number) {
-    const p = b[i], r = Math.floor(i / 8), c = i % 8;
-    const dirs = p === 'r' ? [-1] : p === 'b' ? [1] : [-1, 1];
-    return dirs.some((dr) => [-1, 1].some((dc) => {
-      const tr = r + dr * 2, tc = c + dc * 2;
-      if (tr < 0 || tr > 7 || tc < 0 || tc > 7 || b[tr * 8 + tc] !== '.') return false;
-      const mid = b[(r + dr) * 8 + c + dc];
-      return mid !== '.' && mid.toLowerCase() !== p.toLowerCase();
-    }));
+    setPath([]); setBusy(false);
   }
   function tap(i: number) {
     if (!myTurn || busy) return;
@@ -177,17 +171,17 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
       if (path.length) submit({ from: square(path[0]), to: square(i) });
       return;
     }
-    if (!preview && board[i].toLowerCase() === (white ? 'r' : 'b')) return setPath([i]);
-    if (!path.length || board[i] !== '.') return;
-    const from = path[path.length - 1];
+    const colour = white ? 'r' : 'b';
+    const legal = legalMoves(board, colour);
     const next = [...path, i];
-    if (Math.abs(Math.floor(i / 8) - Math.floor(from / 8)) === 2 && Math.abs((i % 8) - (from % 8)) === 2) {
-      const b = board.split('');
-      const crowned = (b[from] === 'r' && i < 8) || (b[from] === 'b' && i > 55);
-      b[i] = b[from]; b[from] = '.'; b[(from + i) / 2] = '.';
-      if (!crowned && canJump(b, i)) { setPreview(b.join('')); return setPath(next); }
+    const fits = legal.filter((m) => next.every((v, k) => m.path[k] === v));
+    if (path.length && fits.length) {
+      setPath(next);
+      if (fits.some((m) => m.path.length === next.length)) submit({ path: next });
+    } else if (path.length < 2 && board[i].toLowerCase() === colour) {
+      if (legal.some((m) => m.path[0] === i)) setPath([i]);
+      else note(legal[0]?.taken ? 'You must take the most pieces possible.' : 'That piece cannot move.');
     }
-    submit({ path: next });
   }
   async function resign() {
     const { error } = await supabase.rpc('resign_game', { p_game_id: id });
@@ -215,14 +209,14 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
       <div className="kg-status">
         <span className="kg-turn"><User size={18} />{game.status === 'waiting' ? 'Waiting' : game.status !== 'active' ? 'Game over' : myTurn ? 'Your Turn' : 'Their Turn'}</span>
         <span><Timer size={18} />{clock}</span>
-        <span>Moves: {moves} / 30</span>
+        <span>Moves: {moves}</span>
       </div>
       <button className="kg-code" onClick={copy}>Room Code: {id}</button>
-      <div className="kg-area"><div className="kg-board">
+      <div className="kg-area"><div className={'kg-board' + (isChess ? '' : ' ten')}>
         {order.map((i) => {
           const piece = chess?.get(square(i));
-          const man = isChess ? '.' : board[i];
-          return <button key={i} aria-label={square(i)} className={((Math.floor(i / 8) + (i % 8)) % 2 ? 'dark' : 'light') + (path.includes(i) ? ' sel' : '')} onClick={() => tap(i)}>
+          const man = isChess ? '.' : shown[i];
+          return <button key={i} aria-label={isChess ? square(i) : `square ${i + 1}`} className={((Math.floor(i / size) + (i % size)) % 2 ? 'dark' : 'light') + (path.includes(i) ? ' sel' : '')} onClick={() => tap(i)}>
             {piece && <span className={piece.color === 'w' ? 'wp' : 'bp'}>{GLYPH[piece.type]}</span>}
             {man !== '.' && <i className={man.toLowerCase() === 'r' ? 'red' : 'black'}>{man === man.toUpperCase() ? '\u265B' : ''}</i>}
           </button>;
@@ -232,11 +226,11 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
         <button onClick={call.flip}><em><SwitchCamera /></em>Switch Camera</button>
         <button onClick={call.mute}><em>{call.micOn ? <Mic /> : <MicOff />}</em>{call.micOn ? 'Mute' : 'Unmute'}</button>
         <button onClick={call.camera}><em>{call.camOn ? <Video /> : <VideoOff />}</em>{call.camOn ? 'Camera Off' : 'Camera On'}</button>
-        <button onClick={() => note('Gifts are not available yet: payments are not connected.')}><em className="gift"><Gift /></em>Send Gift</button>
+        <button onClick={() => note('Send gifts from Profile \u2192 Gifts & Rewards.')}><em className="gift"><Gift /></em>Send Gift</button>
         <button className="quit" onClick={() => setSheet('quit')}><LogOut />Quit Match</button>
       </nav>
       {toast && <p className="kg-toast">{toast}</p>}
-      {preview && <button className="kg-toast" onClick={() => { setPreview(''); setPath([]); }}>Undo capture</button>}
+      {path.length > 1 && !busy && <button className="kg-toast" onClick={() => setPath([])}>Undo capture</button>}
       {call.live === 'incoming' && <div className="kg-sheet"><b>Your opponent wants to go live</b><button onClick={() => call.answer(true)}>Accept</button><button onClick={() => call.answer(false)}>Not now</button></div>}
       {sheet === 'quit' && <div className="kg-sheet"><b>Quit this match?</b>{(game.status === 'waiting' || game.status === 'active') && <button onClick={resign}>{game.status === 'waiting' ? 'Cancel room' : 'Resign and quit'}</button>}<button onClick={onLeave}>Leave screen</button><button onClick={() => setSheet('')}>Keep playing</button></div>}
       {game.status === 'completed' && <div className="kg-sheet"><b>{game.result === 'draw' ? 'Draw' : game.winner_id === me ? 'You won' : 'You lost'}</b><button onClick={onLeave}>Return to Kinggdom</button></div>}
