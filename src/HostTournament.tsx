@@ -75,7 +75,7 @@ export default function HostTournament() {
   }
 
   if (!open) return null;
-  // 5% of the prize pool goes to the game; the winners share the other 95%.
+  // The 5% hosting fee comes out of the prize pool; the winners share the other 95%.
   const share = (p: number) => `$${((Number(pool) || 0) * 0.95 * p / 100).toFixed(2).replace('.00', '')}`;
   const on = (v: boolean) => (v ? 'on' : '');
   const dateText = new Date(`${date}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -95,7 +95,7 @@ export default function HostTournament() {
           <label>Game Mode</label>
           <div className="ht-three">{['arena', 'swiss', 'knockout'].map((f) => <button key={f} className={'ht-chip ' + on(format === f)} onClick={() => setFormat(f)}>{f[0].toUpperCase() + f.slice(1)}</button>)}</div>
           <div className="ht-two">
-            <label>Entry Fee<span className="ht-box">$<input type="number" inputMode="decimal" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /><span className="ht-fee">Game Fee<b>Free</b></span></span></label>
+            <label>Entry Fee<span className="ht-box">$<input type="number" inputMode="decimal" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /><span className="ht-fee">Host Fee<b>5%</b></span></span></label>
             <label>Max Players<span className="ht-box"><b>{players}</b><button onClick={() => setPlayers(Math.max(2, players - 2))}>−</button><button onClick={() => setPlayers(Math.min(512, players + 2))}>+</button></span></label>
           </div>
         </section>
@@ -118,7 +118,7 @@ export default function HostTournament() {
           <label>Total Prize Pool (USD)<span className="ht-box">$<input type="number" inputMode="decimal" min="0" value={pool} onChange={(e) => setPool(e.target.value)} /></span></label>
           {([['1st Place', 60, '#e8bd5a'], ['2nd Place', 25, '#c9ced6'], ['3rd Place', 15, '#cd8a52']] as const).map(([n, p, c]) => <div key={n}><small><Trophy size={12} color={c} /> {n}</small><span style={{ color: c }}>{p}%</span><b style={{ color: c }}>{share(p)}</b></div>)}
         </div>
-          <div className="ht-note"><Info size={16} /><small>5% of the prize pool goes to the game. The remaining 95% is shared among the winners.</small></div>
+          <div className="ht-note"><Info size={16} /><small>The host must deposit the prize pool before the tournament can start. It is held from the start time. When the tournament ends, the 5% hosting fee is deducted and the rest is shared among the winners. Deposits are not open yet, so no money is taken.</small></div>
         </section>
         <section><h4>FACE-TO-FACE VIDEO</h4>
           <div className="ht-video"><Video size={18} /><span>Enable voice & video lobby</span><button role="switch" aria-checked={video} aria-label="Video lobby" className={'ht-switch ' + on(video)} onClick={() => setVideo(!video)} /></div>
