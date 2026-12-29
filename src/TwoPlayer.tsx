@@ -7,10 +7,12 @@ import { START, legalMoves } from './draughts10';
 import './game.css';
 import './draughts.css';
 import './two.css';
+import { applyGameCosmetics } from './gameCosmetics';
 
 const GLYPH: Record<string, string> = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F\uFE0E' };
 
 export default function TwoPlayer({ type, onQuit }: { type: 'chess' | 'checkers'; onQuit: () => void }) {
+  useEffect(() => { applyGameCosmetics(); }, []);
   const [me, setMe] = useState('');
   const [game, setGame] = useState<any>(null);
   const [code, setCode] = useState('');
