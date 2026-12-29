@@ -116,6 +116,8 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   const [now, setNow] = useState(Date.now());
   const [toast, setToast] = useState('');
   const [sheet, setSheet] = useState<'' | 'quit'>('');
+  const [left, setLeft] = useState(120);
+  const [noPlayer, setNoPlayer] = useState(false);
   const note = (s: string) => { setToast(s); window.setTimeout(() => setToast(''), 3500); };
 
   const load = useCallback(async () => {
@@ -134,6 +136,30 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
     const tick = setInterval(() => setNow(Date.now()), 1000);
     return () => { clearInterval(poll); clearInterval(tick); supabase.removeChannel(channel); };
   }, [id, load]);
+
+  // Online match only: friend and tournament rooms keep waiting as before.
+  const searching = game?.status === 'waiting' && game.mode === 'casual' && game.time_control !== 'invite';
+  useEffect(() => {
+    if (!searching) return;
+    const end = Date.now() + 120000;
+    let ticks = 0;
+    const beat = () => { void supabase.rpc('keep_searching', { p_game_id: id }).then(() => {}); };
+    beat(); setLeft(120);
+    const timer = setInterval(async () => {
+      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setLeft(seconds);
+      if (seconds > 0) { if (++ticks % 3 === 0) beat(); return; }
+      clearInterval(timer);
+      const { data } = await supabase.rpc('stop_searching', { p_game_id: id });
+      if (data) setNoPlayer(true);
+      load();
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [searching, id, load]);
+  async function cancelSearch() {
+    await supabase.rpc('stop_searching', { p_game_id: id });
+    onLeave();
+  }
 
   const white = game?.white_player_id === me;
   const call = useCall(id, white, !!game?.black_player_id, note);
@@ -232,6 +258,8 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
       {toast && <p className="kg-toast">{toast}</p>}
       {path.length > 1 && !busy && <button className="kg-toast" onClick={() => setPath([])}>Undo capture</button>}
       {call.live === 'incoming' && <div className="kg-sheet"><b>Your opponent wants to go live</b><button onClick={() => call.answer(true)}>Accept</button><button onClick={() => call.answer(false)}>Not now</button></div>}
+      {searching && <div className="kg-sheet"><b>Searching for a player… {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b><button onClick={cancelSearch}>Cancel search</button></div>}
+      {noPlayer && <div className="kg-sheet"><b>No player online now. Try again after some time.</b><button onClick={onLeave}>OK</button></div>}
       {sheet === 'quit' && <div className="kg-sheet"><b>Quit this match?</b>{(game.status === 'waiting' || game.status === 'active') && <button onClick={resign}>{game.status === 'waiting' ? 'Cancel room' : 'Resign and quit'}</button>}<button onClick={onLeave}>Leave screen</button><button onClick={() => setSheet('')}>Keep playing</button></div>}
       {game.status === 'completed' && <div className="kg-sheet"><b>{game.result === 'draw' ? 'Draw' : game.winner_id === me ? 'You won' : 'You lost'}</b><button onClick={onLeave}>Return to Kinggdom</button></div>}
     </div>,
