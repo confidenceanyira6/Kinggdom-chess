@@ -44,8 +44,8 @@ const ITEMS:Item[] = [
  {id:'d-badge',game:'checkers',kind:'badge',name:'Diamond King Crown',price:600,c1:'#ffdc78',c2:'#9c263f'},
  {id:'d-grand',game:'checkers',kind:'badge',name:'Checkers Grandmaster',price:500,c1:'#f5d47b',c2:'#7b5a20'}
 ];
-const STORE='kg-market-v3';
-const DEFAULT={coins:1000000,owned:[] as string[],equipped:[] as string[]};
+const STORE='kg-market-v4';
+const DEFAULT={coins:1000000,owned:['c-royal','d-royal'] as string[],equipped:['c-royal','d-royal'] as string[]};
 function read(){try{return {...DEFAULT,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch{return DEFAULT}}
 const labels:Record<string,string>={all:'All',board:'Boards',pieces:'Pieces',fx:'Camera FX',avatar:'Avatars',badge:'Badges',sound:'Sound FX',bundle:'Bundles'};
 function Art({item}:{item:Item}){
