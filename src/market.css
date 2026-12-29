@@ -30,6 +30,6 @@ body[data-checkers-fx] :is(.kg-board.ten,.checkers-board){filter:drop-shadow(0 0
 body[data-chess-badge] .user-chip:after{content:'♛';color:var(--chess-badge-1);font-size:18px;margin-left:5px;text-shadow:0 0 9px var(--chess-badge-2)}
 body[data-checkers-badge] .user-chip:after{content:'♛';color:var(--checkers-badge-1);font-size:18px;margin-left:5px;text-shadow:0 0 9px var(--checkers-badge-2)}
 /* Tournament navigation and entry points are retired; Events is now Marketplace. */
-.play-aside .aside-card:first-child>button:last-child,.feature-row>.feature-card:first-child{display:none!important}
+.play-aside .aside-card:first-child>button:last-child{display:none!important}
 @media(min-width:700px){.market-shop-grid{grid-template-columns:1fr 1fr}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-head h2{font-size:30px}}
 @media(max-width:390px){.market-head{align-items:flex-start}.market-wallet{gap:5px}.market-wallet span{font-size:11px}.market-grid{gap:7px}.market-grid article{padding:8px}.market-grid article footer button{padding:7px 6px}.market-shop{padding:15px;min-height:165px}.market-hero{padding:12px}.market-hero h3{font-size:17px}}
