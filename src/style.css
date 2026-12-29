@@ -221,3 +221,7 @@ body[data-checkers-pieces="d-onyx"] .blue-piece,
 body[data-checkers-pieces="d-onyx"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff0b0,#a47b27 34%,#151923 75%)!important}
 body[data-checkers-pieces="d-sapphire"] .blue-piece,
 body[data-checkers-pieces="d-sapphire"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff,#c6d9f5 35%,#536987 75%)!important}
+
+body[data-chess-pieces="c-royal"] .piece-white,body[data-chess-pieces="c-royal"] .piece-black{background:linear-gradient(145deg,#fff8c9 4%,#f4d36e 25%,#986019 52%,#ffeb9b 74%,#684012 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #241505) drop-shadow(0 0 4px #f4d77c99)}
+body[data-checkers-pieces="d-royal"] .red-piece,body[data-checkers-pieces="d-royal"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#fff0bd 0%,#e6b84f 24%,#a51e31 59%,#4b0714 100%)!important}
+body[data-checkers-pieces="d-royal"] .blue-piece,body[data-checkers-pieces="d-royal"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff0bd 0%,#cda84d 20%,#55535a 58%,#15161b 100%)!important}
