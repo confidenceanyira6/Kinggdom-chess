@@ -1,26 +1,16 @@
-const STORE_KEY = 'kg-market-v3';
-const PALETTE: Record<string, [string,string]> = {
- 'c-royal':['#e9c982','#75421f'],'c-obsidian':['#b4bdc9','#252b37'],'c-cyber':['#43d9ef','#473c9b'],
- 'c-emerald':['#e1c16b','#145b43'],'c-rosewood':['#d8b27b','#713b2d'],'c-steam':['#d7a05b','#49301d'],
- 'c-gold':['#ffe19a','#9c5c12'],'c-silver':['#f4f7ff','#71839d'],'c-gothic':['#c5cedb','#272d3b'],
- 'c-quartz':['#f0d7ff','#9874c8'],'c-relic':['#f3cf78','#704315'],
- 'd-royal':['#f0c86e','#82232d'],'d-amber':['#d9a66b','#60371f'],'d-silver':['#e9f1fa','#8295a9'],
- 'd-emerald':['#e6ca72','#145d49'],'d-cyber':['#55d9e8','#8b397e'],'d-steam':['#d3a05e','#50321f'],
- 'd-frost':['#f1f5ff','#829bb8'],'d-sunburst':['#f5d478','#604018']
+const STORE_KEY='kg-market-v3';
+const CATALOG:Record<string,{game:'chess'|'checkers';kind:'board'|'pieces'|'fx'|'badge'|'avatar'|'bundle';a:string;b:string}>={
+'c-royal':{game:'chess',kind:'bundle',a:'#e9c982',b:'#75421f'},'c-obsidian':{game:'chess',kind:'board',a:'#b4bdc9',b:'#252b37'},'c-paladin':{game:'chess',kind:'pieces',a:'#f0d18b',b:'#72502d'},'c-glow':{game:'chess',kind:'fx',a:'#f7d66c',b:'#b77b19'},'c-cyber':{game:'chess',kind:'board',a:'#43d9ef',b:'#473c9b'},'c-gothic':{game:'chess',kind:'pieces',a:'#c5cedb',b:'#272d3b'},'c-emerald':{game:'chess',kind:'board',a:'#e1c16b',b:'#145b43'},'c-aura':{game:'chess',kind:'fx',a:'#ffdc73',b:'#8f641d'},'c-quartz':{game:'chess',kind:'pieces',a:'#f0d7ff',b:'#9874c8'},'c-rosewood':{game:'chess',kind:'board',a:'#d8b27b',b:'#713b2d'},'c-gold':{game:'chess',kind:'pieces',a:'#ffe19a',b:'#9c5c12'},'c-silver':{game:'chess',kind:'pieces',a:'#f4f7ff',b:'#71839d'},'c-stardust':{game:'chess',kind:'fx',a:'#e6f1ff',b:'#91a8d7'},'c-steam':{game:'chess',kind:'board',a:'#d7a05b',b:'#49301d'},'c-firework':{game:'chess',kind:'fx',a:'#ffd76a',b:'#9b651c'},'c-dragon':{game:'chess',kind:'avatar',a:'#b6d6ed',b:'#526b91'},'c-relic':{game:'chess',kind:'pieces',a:'#f3cf78',b:'#704315'},'c-master':{game:'chess',kind:'badge',a:'#f7d66c',b:'#8d651e'},'c-grand':{game:'chess',kind:'badge',a:'#f5d47b',b:'#8b5a1a'},
+'d-royal':{game:'checkers',kind:'bundle',a:'#f0c86e',b:'#82232d'},'d-amber':{game:'checkers',kind:'board',a:'#d9a66b',b:'#60371f'},'d-brass':{game:'checkers',kind:'pieces',a:'#f1c46b',b:'#9b2937'},'d-silver':{game:'checkers',kind:'board',a:'#e9f1fa',b:'#8295a9'},'d-onyx':{game:'checkers',kind:'pieces',a:'#f3d477',b:'#20252c'},'d-flame':{game:'checkers',kind:'fx',a:'#ff4c32',b:'#9e1d29'},'d-cyber':{game:'checkers',kind:'board',a:'#55d9e8',b:'#8b397e'},'d-medal':{game:'checkers',kind:'pieces',a:'#f3e5c3',b:'#b38a38'},'d-steam':{game:'checkers',kind:'board',a:'#d3a05e',b:'#50321f'},'d-sapphire':{game:'checkers',kind:'pieces',a:'#8bbdff',b:'#e7edf7'},'d-emerald':{game:'checkers',kind:'board',a:'#e6ca72',b:'#145d49'},'d-ruby':{game:'checkers',kind:'pieces',a:'#ff5c70',b:'#e8edf7'},'d-frost':{game:'checkers',kind:'board',a:'#f1f5ff',b:'#829bb8'},'d-spark':{game:'checkers',kind:'fx',a:'#ff567a',b:'#f2c8e5'},'d-sunburst':{game:'checkers',kind:'board',a:'#f5d478',b:'#604018'},'d-diamond':{game:'checkers',kind:'pieces',a:'#cceaff',b:'#4867a7'},'d-badge':{game:'checkers',kind:'badge',a:'#ffdc78',b:'#9c263f'},'d-grand':{game:'checkers',kind:'badge',a:'#f5d47b',b:'#7b5a20'}
 };
 export function applyGameCosmetics(){
  if(typeof document==='undefined')return;
  let saved:any={};try{saved=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch{}
  const ids:string[]=Array.isArray(saved.equipped)?saved.equipped:[];
- const items=[
-  ...ids.map(id=>({id,game:id.startsWith('d-')?'checkers':'chess',kind:id.includes('royal')?'bundle':id.includes('badge')||id.includes('grand')||id.includes('master')?'badge':id.includes('glow')||id.includes('aura')||id.includes('spark')||id.includes('flame')||id.includes('stardust')||id.includes('firework')?'fx':id.includes('frame')?'avatar':id.includes('gold')||id.includes('silver')||id.includes('paladin')||id.includes('gothic')||id.includes('quartz')||id.includes('relic')||id.includes('ruby')||id.includes('onyx')||id.includes('medal')||id.includes('sapphire')||id.includes('diamond')?'pieces':'board'}))
- ];
- for(const game of ['chess','checkers']){
-  for(const kind of ['board','pieces','fx','badge','avatar']){
-   const item=items.find(x=>x.game===game&&(x.kind===kind||(kind==='board'&&x.kind==='bundle')));
-   const attr='data-'+game+'-'+kind;
-   if(item){document.body.setAttribute(attr,item.id);const [a,b]=PALETTE[item.id]||['#e8c66f','#6d4722'];document.body.style.setProperty('--'+game+'-'+kind+'-1',a);document.body.style.setProperty('--'+game+'-'+kind+'-2',b)}
-   else{document.body.removeAttribute(attr);document.body.style.removeProperty('--'+game+'-'+kind+'-1');document.body.style.removeProperty('--'+game+'-'+kind+'-2')}
-  }
+ for(const game of ['chess','checkers'] as const)for(const kind of ['board','pieces','fx','badge','avatar'] as const){
+  const item=ids.map(id=>({id,...CATALOG[id]})).find(x=>x.game===game&&(x.kind===kind||(kind==='board'&&x.kind==='bundle')));
+  const attr='data-'+game+'-'+kind;
+  if(item){document.body.setAttribute(attr,item.id);document.body.style.setProperty('--'+game+'-'+kind+'-1',item.a);document.body.style.setProperty('--'+game+'-'+kind+'-2',item.b)}
+  else{document.body.removeAttribute(attr);document.body.style.removeProperty('--'+game+'-'+kind+'-1');document.body.style.removeProperty('--'+game+'-'+kind+'-2')}
  }
 }
