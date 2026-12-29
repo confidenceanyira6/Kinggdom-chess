@@ -7,3 +7,5 @@
 .duo input{flex:1;min-width:0;border:1px solid #44464a;border-radius:10px;padding:11px;background:#101113;color:#f4eedc;font:inherit}
 .kg.duo-play .kg-area{flex:1;display:flex;align-items:center;justify-content:center}
 .duo-play .kg-ctl{display:flex;justify-content:center}
+/* Live view: your face on the left, opponent on the right. */
+.kg-cams.dual>.kg-cam:nth-of-type(2){order:-1}
