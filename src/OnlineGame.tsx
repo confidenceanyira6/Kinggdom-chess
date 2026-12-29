@@ -116,7 +116,7 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   const [now, setNow] = useState(Date.now());
   const [toast, setToast] = useState('');
   const [sheet, setSheet] = useState<'' | 'quit'>('');
-  const [left, setLeft] = useState(120);
+  const [left, setLeft] = useState(30);
   const [noPlayer, setNoPlayer] = useState(false);
   const note = (s: string) => { setToast(s); window.setTimeout(() => setToast(''), 3500); };
 
@@ -141,10 +141,10 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   const searching = game?.status === 'waiting' && game.mode === 'casual' && game.time_control !== 'invite';
   useEffect(() => {
     if (!searching) return;
-    const end = Date.now() + 120000;
+    const end = Date.now() + 30000;
     let ticks = 0;
     const beat = () => { void supabase.rpc('keep_searching', { p_game_id: id }).then(() => {}); };
-    beat(); setLeft(120);
+    beat(); setLeft(30);
     const timer = setInterval(async () => {
       const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       setLeft(seconds);
@@ -176,6 +176,8 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
   const order = Array.from({ length: size * size }, (_, i) => (white ? i : size * size - 1 - i));
   const square = (i: number) => ('abcdefgh'[i % 8] + (8 - Math.floor(i / 8))) as Square;
   const dual = game.mode === 'tournament' || call.live === 'on';
+  // In online checkers the first player has the red pieces.
+  const colour = (first: boolean) => (first ? (isChess ? 'White' : 'Red') : 'Black');
   const since = game.status === 'active' ? Math.max(0, Math.floor((now - Date.parse(game.updated_at || game.started_at)) / 1000)) : 0;
   const clock = `${String(Math.floor(since / 60)).padStart(2, '0')}:${String(since % 60).padStart(2, '0')}`;
 
@@ -197,14 +199,14 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
       if (path.length) submit({ from: square(path[0]), to: square(i) });
       return;
     }
-    const colour = white ? 'r' : 'b';
-    const legal = legalMoves(board, colour);
+    const side = white ? 'r' : 'b';
+    const legal = legalMoves(board, side);
     const next = [...path, i];
     const fits = legal.filter((m) => next.every((v, k) => m.path[k] === v));
     if (path.length && fits.length) {
       setPath(next);
       if (fits.some((m) => m.path.length === next.length)) submit({ path: next });
-    } else if (path.length < 2 && board[i].toLowerCase() === colour) {
+    } else if (path.length < 2 && board[i].toLowerCase() === side) {
       if (legal.some((m) => m.path[0] === i)) setPath([i]);
       else note(legal[0]?.taken ? 'You must take the most pieces possible.' : 'That piece cannot move.');
     }
@@ -213,31 +215,30 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
     const { error } = await supabase.rpc('resign_game', { p_game_id: id });
     if (error) note(error.message); else onLeave();
   }
-  const copy = () => { void navigator.clipboard?.writeText(id); note('Room code copied'); };
 
   const panel = (stream: MediaStream | null, label: string, own: boolean) => {
     const off = own ? !call.camOn : !call.theirCamOn;
     return <div className="kg-cam">
-      {stream ? <><Feed stream={stream} muted={own} />{off ? <div className="kg-off"><VideoOff size={26} /><small>Camera off</small></div> : <span className="kg-live">● LIVE</span>}</> : <div className="kg-wait"><Video size={26} /><small>{game.status === 'waiting' ? 'Waiting for opponent' : own ? 'Camera off' : 'Connecting camera…'}</small>{game.status === 'waiting' && <button className="kg-pill" onClick={copy}>Copy invite code</button>}</div>}
-      <Wifi className="kg-wifi" size={22} />
+      {stream ? <><Feed stream={stream} muted={own} />{off ? <div className="kg-off"><VideoOff size={26} /><small>Camera off</small></div> : null}</> : <div className="kg-wait"><Video size={26} /><small>{game.status === 'waiting' ? 'Waiting for opponent' : own ? 'Camera off' : 'Connecting camera…'}</small></div>}
+      {!own && <Wifi className="kg-wifi" size={22} />}
       <span className="kg-name">● {label}</span>
     </div>;
   };
 
   return createPortal(
     <div className="kg">
-      {!dual && <header className="kg-head"><button aria-label="Back" onClick={() => setSheet('quit')}><ChevronLeft /></button><b>{game.time_control === 'invite' ? 'Friend Match' : 'Quick Match'}</b><Crown /></header>}
+      {game.mode !== 'tournament' && <header className="kg-head"><button aria-label="Back" onClick={() => setSheet('quit')}><ChevronLeft /></button><b>{game.time_control === 'invite' ? 'Friend Match' : 'Quick Match'}</b><Crown /></header>}
       <div className={'kg-cams' + (dual ? ' dual' : '')}>
-        {panel(call.theirs, dual ? (white ? 'Player 2' : 'Player 1') : 'Opponent', false)}
-        {dual && panel(call.mine, white ? 'Player 1 (You)' : 'Player 2 (You)', true)}
-        {game.mode !== 'tournament' && call.theirs && <button className="kg-golive" onClick={call.goLive}>{call.live === 'on' ? 'Stop Live' : call.live === 'asking' ? 'Asking… cancel' : 'Go Live'}</button>}
+        {panel(call.theirs, dual ? `Opponent (${colour(!white)})` : `Opponent • Player ${white ? 2 : 1}`, false)}
+        {dual && panel(call.mine, `You (${colour(white)})`, true)}
+        {game.mode !== 'tournament' && game.status === 'active' && <button className="kg-golive" onClick={call.goLive}>{call.live === 'on' ? '● Online · Stop' : call.live === 'asking' ? 'Asking… cancel' : 'Go Live'}</button>}
       </div>
       <div className="kg-status">
-        <span className="kg-turn"><User size={18} />{game.status === 'waiting' ? 'Waiting' : game.status !== 'active' ? 'Game over' : myTurn ? 'Your Turn' : 'Their Turn'}</span>
+        <span className="kg-turn"><User size={18} />{game.status === 'waiting' ? 'Waiting' : game.status !== 'active' ? 'Game over' : `Player ${game.turn === 'w' ? 1 : 2}`}</span>
         <span><Timer size={18} />{clock}</span>
         <span>Moves: {moves}</span>
       </div>
-      <button className="kg-code" onClick={copy}>Room Code: {id}</button>
+      {game.status === 'active' && <p style={{ margin: 0, textAlign: 'center', fontSize: 13, opacity: 0.7 }}>Turn: {colour(game.turn === 'w')}{myTurn ? ' (you)' : ''}</p>}
       <div className="kg-area"><div className={'kg-board' + (isChess ? '' : ' ten')}>
         {order.map((i) => {
           const piece = chess?.get(square(i));
@@ -258,7 +259,7 @@ export default function OnlineGame({ id, me, onLeave }: { id: string; me: string
       {toast && <p className="kg-toast">{toast}</p>}
       {path.length > 1 && !busy && <button className="kg-toast" onClick={() => setPath([])}>Undo capture</button>}
       {call.live === 'incoming' && <div className="kg-sheet"><b>Your opponent wants to go live</b><button onClick={() => call.answer(true)}>Accept</button><button onClick={() => call.answer(false)}>Not now</button></div>}
-      {searching && <div className="kg-sheet"><b>Searching for a player… {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b><button onClick={cancelSearch}>Cancel search</button></div>}
+      {searching && <div className="kg-sheet"><b>Searching for a player… {left}s</b><button onClick={cancelSearch}>Cancel search</button></div>}
       {noPlayer && <div className="kg-sheet"><b>No player online now. Try again after some time.</b><button onClick={onLeave}>OK</button></div>}
       {sheet === 'quit' && <div className="kg-sheet"><b>Quit this match?</b>{(game.status === 'waiting' || game.status === 'active') && <button onClick={resign}>{game.status === 'waiting' ? 'Cancel room' : 'Resign and quit'}</button>}<button onClick={onLeave}>Leave screen</button><button onClick={() => setSheet('')}>Keep playing</button></div>}
       {game.status === 'completed' && <div className="kg-sheet"><b>{game.result === 'draw' ? 'Draw' : game.winner_id === me ? 'You won' : 'You lost'}</b><button onClick={onLeave}>Return to Kinggdom</button></div>}
