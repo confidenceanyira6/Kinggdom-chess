@@ -8,7 +8,7 @@ export function applyGameCosmetics(){
  let saved:any={};try{saved=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch{}
  const ids:string[]=Array.isArray(saved.equipped)?saved.equipped:[];
  for(const game of ['chess','checkers'] as const)for(const kind of ['board','pieces','fx','badge','avatar'] as const){
-  const item=ids.map(id=>({id,...CATALOG[id]})).find(x=>x.game===game&&(x.kind===kind||(kind==='board'&&x.kind==='bundle')));
+  const item=ids.map(id=>({id,...CATALOG[id]})).find(x=>x.game===game&&(x.kind===kind||(x.kind==='bundle'&&(kind==='board'||kind==='pieces'))));
   const attr='data-'+game+'-'+kind;
   if(item){document.body.setAttribute(attr,item.id);document.body.style.setProperty('--'+game+'-'+kind+'-1',item.a);document.body.style.setProperty('--'+game+'-'+kind+'-2',item.b)}
   else{document.body.removeAttribute(attr);document.body.style.removeProperty('--'+game+'-'+kind+'-1');document.body.style.removeProperty('--'+game+'-'+kind+'-2')}
