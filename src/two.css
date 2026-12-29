@@ -11,3 +11,5 @@
 .kg-cams.dual>.kg-cam:nth-of-type(2){order:-1}
 /* The long room code no longer works for joining, so hide it and its copy button. */
 .kg .kg-code,.kg .kg-wait .kg-pill{display:none}
+/* Checkers badge from the Market. */
+body[data-checkers-badge] .user-chip::before{content:'\26c1';color:var(--checkers-badge-1);font-size:18px}
