@@ -6,6 +6,7 @@ import { supabase } from './lib/supabase';
 import { START, legalMoves } from './draughts10';
 import './game.css';
 import './draughts.css';
+import { applyGameCosmetics } from './gameCosmetics';
 
 type Row = any;
 const GLYPH: Record<string, string> = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F\uFE0E' };
@@ -109,6 +110,7 @@ function useCall(room: string, offerer: boolean, ready: boolean, note: (s: strin
 }
 
 export default function OnlineGame({ id, me, onLeave }: { id: string; me: string; onLeave: () => void }) {
+  useEffect(() => { applyGameCosmetics(); }, []);
   const [game, setGame] = useState<Row>(null);
   const [path, setPath] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
