@@ -29,3 +29,18 @@
 .king-shell .play-layout[data-mode="Practice"] .call-card p{margin:2px 0 6px}
 .king-shell .play-layout[data-mode="Practice"] .call-card>svg{flex:0 0 auto;height:22px}
 @media(max-height:640px){.king-shell .play-layout[data-mode="Practice"] .call-card p,.king-shell .play-layout[data-mode="Practice"] .call-card>svg{display:none}}
+
+
+/* Match-board cosmetic support for online and same-device chess/checkers */
+body[data-chess-board] .kg-board:not(.ten){border-color:#dcb75f;box-shadow:0 0 0 2px #4b2d13,0 0 18px #dba64b66,0 10px 24px #000b}
+body[data-chess-board] .kg-board:not(.ten) button.light{background:linear-gradient(145deg,var(--chess-board-1),color-mix(in srgb,var(--chess-board-1),#fff 20%))!important}
+body[data-chess-board] .kg-board:not(.ten) button.dark{background:linear-gradient(145deg,var(--chess-board-2),color-mix(in srgb,var(--chess-board-2),#000 22%))!important}
+body[data-checkers-board] .kg-board.ten{border-color:#dcb75f;box-shadow:0 0 0 2px #4b241a,0 0 18px #dba64b66,0 10px 24px #000b}
+body[data-checkers-board] .kg-board.ten button.light{background:linear-gradient(145deg,var(--checkers-board-1),color-mix(in srgb,var(--checkers-board-1),#fff 25%))!important}
+body[data-checkers-board] .kg-board.ten button.dark{background:linear-gradient(145deg,var(--checkers-board-2),color-mix(in srgb,var(--checkers-board-2),#000 25%))!important}
+body[data-chess-pieces] .kg-board .wp,body[data-chess-pieces] .kg-board .bp{background:linear-gradient(145deg,#fff8d8 5%,var(--chess-pieces-1) 35%,var(--chess-pieces-2) 70%,#fff1b5);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 4px var(--chess-pieces-1))}
+body[data-checkers-pieces] .kg-board.ten i{border:2px solid #f5dfa4;box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #0007,0 4px 5px #000b}
+
+body[data-chess-pieces="c-royal"] .kg-board .wp,body[data-chess-pieces="c-royal"] .kg-board .bp{background:linear-gradient(145deg,#fff8c9 4%,#f4d36e 25%,#986019 52%,#ffeb9b 74%,#684012 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 4px #f4d77c99)}
+body[data-checkers-pieces="d-royal"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#fff0bd 0%,#e6b84f 24%,#a51e31 59%,#4b0714 100%)!important}
+body[data-checkers-pieces="d-royal"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff0bd 0%,#cda84d 20%,#55535a 58%,#15161b 100%)!important}

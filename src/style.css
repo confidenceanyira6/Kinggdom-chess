@@ -124,3 +124,104 @@ html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden}
  .match-camera-card{min-height:116px;border-radius:12px}
  .camera-face{width:48px;height:48px;font-size:24px}
 }
+
+
+/* MARKET EQUIPMENT: premium board finishes and metallic pieces applied in every match mode */
+body[data-chess-board] .chess-board,
+body[data-chess-board] .kg-board:not(.ten){
+ border:5px solid #d8ad52;border-radius:8px;box-shadow:0 0 0 2px #3b2615,0 9px 24px #000a,0 0 20px color-mix(in srgb,var(--chess-board-1),transparent 55%);
+}
+body[data-chess-board] .sq-light,
+body[data-chess-board] .kg-board:not(.ten) button.light{
+ background-color:var(--chess-board-1)!important;
+ background-image:linear-gradient(135deg,#fff5 0%,transparent 32%,#0002 70%),radial-gradient(ellipse at 20% 25%,#fff5,transparent 55%),linear-gradient(35deg,transparent 47%,#fff3 48%,transparent 49%)!important;
+}
+body[data-chess-board] .sq-dark,
+body[data-chess-board] .kg-board:not(.ten) button.dark{
+ background-color:var(--chess-board-2)!important;
+ background-image:linear-gradient(145deg,#fff2,transparent 35%,#0005),radial-gradient(ellipse at 75% 70%,#fff2,transparent 58%),linear-gradient(125deg,transparent 46%,#fff2 47%,transparent 48%)!important;
+}
+body[data-chess-board="c-royal"] .chess-board,
+body[data-chess-board="c-royal"] .kg-board:not(.ten),
+body[data-chess-board="c-emerald"] .chess-board,
+body[data-chess-board="c-emerald"] .kg-board:not(.ten),
+body[data-chess-board="c-rosewood"] .chess-board,
+body[data-chess-board="c-rosewood"] .kg-board:not(.ten),
+body[data-chess-board="c-steam"] .chess-board,
+body[data-chess-board="c-steam"] .kg-board:not(.ten){border-color:#e7c16b;box-shadow:0 0 0 2px #4b2d13,0 0 18px #dba64b66,0 12px 24px #000b}
+body[data-chess-pieces="c-gold"] .piece-white,body[data-chess-pieces="c-gold"] .piece-black,
+body[data-chess-pieces="c-paladin"] .piece-white,body[data-chess-pieces="c-paladin"] .piece-black,
+body[data-chess-pieces="c-relic"] .piece-white,body[data-chess-pieces="c-relic"] .piece-black,
+body[data-chess-pieces="c-royal"] .piece-white,body[data-chess-pieces="c-royal"] .piece-black,
+body[data-chess-pieces="c-gold"] .kg-board .wp,body[data-chess-pieces="c-gold"] .kg-board .bp,
+body[data-chess-pieces="c-paladin"] .kg-board .wp,body[data-chess-pieces="c-paladin"] .kg-board .bp,
+body[data-chess-pieces="c-relic"] .kg-board .wp,body[data-chess-pieces="c-relic"] .kg-board .bp{
+ background:linear-gradient(145deg,#fff8c9 4%,#f4d36e 25%,#986019 52%,#ffeb9b 74%,#684012 100%);
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+ color:#e9bd54!important;filter:drop-shadow(0 2px 1px #241505) drop-shadow(0 0 4px #f4d77c99);text-shadow:none!important
+}
+body[data-chess-pieces="c-silver"] .piece-white,body[data-chess-pieces="c-silver"] .piece-black,
+body[data-chess-pieces="c-silver"] .kg-board .wp,body[data-chess-pieces="c-silver"] .kg-board .bp,
+body[data-chess-pieces="c-gothic"] .piece-white,body[data-chess-pieces="c-gothic"] .piece-black,
+body[data-chess-pieces="c-gothic"] .kg-board .wp,body[data-chess-pieces="c-gothic"] .kg-board .bp{
+ background:linear-gradient(145deg,#fff 0%,#dfe8f2 23%,#78899e 48%,#f7fbff 66%,#59687d 100%);
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+ color:#e7edf4!important;filter:drop-shadow(0 2px 1px #17202b) drop-shadow(0 0 4px #d8e8ff88);text-shadow:none!important
+}
+body[data-chess-pieces="c-quartz"] .piece-white,body[data-chess-pieces="c-quartz"] .piece-black,
+body[data-chess-pieces="c-quartz"] .kg-board .wp,body[data-chess-pieces="c-quartz"] .kg-board .bp{
+ background:linear-gradient(145deg,#fff 0%,#f2d8ff 25%,#a67cce 55%,#f5eaff 76%,#72509b);
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px #160b25) drop-shadow(0 0 5px #d9b8ff)
+}
+
+/* Checkers: engraved antique-gold squares and jewel-like playing discs */
+body[data-checkers-board] .checkers-board,
+body[data-checkers-board] .kg-board.ten{
+ border:5px solid #dcb75f;border-radius:9px;box-shadow:0 0 0 2px #4b241a,0 9px 24px #000a,0 0 18px color-mix(in srgb,var(--checkers-board-1),transparent 50%);
+}
+body[data-checkers-board] .checker-light,
+body[data-checkers-board] .kg-board.ten button.light{
+ background-color:var(--checkers-board-1)!important;
+ background-image:repeating-linear-gradient(45deg,transparent 0 5px,#fff2 6px 7px,transparent 8px 12px),linear-gradient(135deg,#fff8,transparent 38%,#6b421d55)!important;
+}
+body[data-checkers-board] .checker-dark,
+body[data-checkers-board] .kg-board.ten button.dark{
+ background-color:var(--checkers-board-2)!important;
+ background-image:radial-gradient(ellipse at 30% 20%,#fff5,transparent 45%),linear-gradient(145deg,#fff2,transparent 45%,#0008)!important;
+}
+body[data-checkers-board="d-royal"] .checker-dark,
+body[data-checkers-board="d-royal"] .kg-board.ten button.dark{
+ background-image:linear-gradient(135deg,#ff8d8d55,transparent 35%,#30050c88),radial-gradient(circle at 50% 50%,#c31d36,#4e0713 75%)!important;
+}
+body[data-checkers-board="d-royal"] .checker-light,
+body[data-checkers-board="d-royal"] .kg-board.ten button.light{
+ background-image:repeating-linear-gradient(45deg,transparent 0 7px,#8d5a2440 8px 9px),linear-gradient(135deg,#fff0bd,#c89c4f)!important;
+}
+body[data-checkers-pieces] .checker-piece,
+body[data-checkers-pieces] .kg-board.ten i{
+ border:2px solid #f5dfa4!important;box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #0007,0 4px 5px #000b!important;
+}
+body[data-checkers-pieces="d-brass"] .red-piece,
+body[data-checkers-pieces="d-brass"] .kg-board.ten i.red{
+ background:radial-gradient(circle at 30% 22%,#fff2c0 0%,#f1c66a 22%,#9b2636 58%,#4b101a 100%)!important;
+}
+body[data-checkers-pieces="d-brass"] .blue-piece,
+body[data-checkers-pieces="d-brass"] .kg-board.ten i.black{
+ background:radial-gradient(circle at 30% 22%,#fff3c6 0%,#d9b45e 20%,#4a3020 58%,#171219 100%)!important;
+}
+body[data-checkers-pieces="d-ruby"] .red-piece,
+body[data-checkers-pieces="d-ruby"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#ffc1c8,#ec1d43 36%,#620619 78%)!important}
+body[data-checkers-pieces="d-sapphire"] .red-piece,
+body[data-checkers-pieces="d-sapphire"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#e7f7ff,#3b83e8 42%,#142b65 80%)!important}
+body[data-checkers-pieces="d-medal"] .red-piece,
+body[data-checkers-pieces="d-medal"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#fff,#e7d9b6 45%,#9c7a42 80%)!important}
+body[data-checkers-pieces="d-diamond"] .red-piece,
+body[data-checkers-pieces="d-diamond"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#fff,#b8e9ff 35%,#4867a7 75%)!important}
+body[data-checkers-pieces="d-onyx"] .blue-piece,
+body[data-checkers-pieces="d-onyx"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff0b0,#a47b27 34%,#151923 75%)!important}
+body[data-checkers-pieces="d-sapphire"] .blue-piece,
+body[data-checkers-pieces="d-sapphire"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff,#c6d9f5 35%,#536987 75%)!important}
+
+body[data-chess-pieces="c-royal"] .piece-white,body[data-chess-pieces="c-royal"] .piece-black{background:linear-gradient(145deg,#fff8c9 4%,#f4d36e 25%,#986019 52%,#ffeb9b 74%,#684012 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #241505) drop-shadow(0 0 4px #f4d77c99)}
+body[data-checkers-pieces="d-royal"] .red-piece,body[data-checkers-pieces="d-royal"] .kg-board.ten i.red{background:radial-gradient(circle at 30% 22%,#fff0bd 0%,#e6b84f 24%,#a51e31 59%,#4b0714 100%)!important}
+body[data-checkers-pieces="d-royal"] .blue-piece,body[data-checkers-pieces="d-royal"] .kg-board.ten i.black{background:radial-gradient(circle at 30% 22%,#fff0bd 0%,#cda84d 20%,#55535a 58%,#15161b 100%)!important}
