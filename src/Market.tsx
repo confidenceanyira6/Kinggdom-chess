@@ -6,6 +6,8 @@ import './market.css';
 type Item = { id: number; game: string; kind: string; name: string; price: number; c1: string; c2: string; slots: string[] };
 const TABS = [['all', 'All'], ['board', 'Boards'], ['pieces', 'Pieces'], ['fx', 'Camera FX'], ['frame', 'Avatars'], ['badge', 'Badges'], ['sound', 'Sound FX'], ['set', 'Bundles']];
 const LABEL: Record<string, string> = { board: 'BOARD', pieces: 'PIECES', fx: 'STREAM FX', frame: 'AVATAR FRAME', badge: 'BADGE', set: 'BUNDLE' };
+// Pictures kept in the public folder. The crop shows only the pieces.
+const PHOTOS: Record<string, string> = { 'Medieval Paladins': '/Screenshot_20261230-023712.jpg' };
 
 // Marks the page with every equipped item so game screens restyle themselves.
 function apply(used: Item[]) {
@@ -21,7 +23,11 @@ function apply(used: Item[]) {
 }
 
 function Art({ i }: { i: Item }) {
+  const [missing, setMissing] = useState(false);
   const men = i.game === 'checkers';
+  if (PHOTOS[i.name] && !missing) return <div style={{ position: 'relative', overflow: 'hidden', width: '100%', maxWidth: 260, aspectRatio: '340 / 270', margin: '0 auto', borderRadius: 10 }}>
+    <img src={PHOTOS[i.name]} alt={i.name} onError={() => setMissing(true)} style={{ position: 'absolute', width: '211.2%', maxWidth: 'none', left: '-60.3%', top: '-55.6%' }} />
+  </div>;
   return <div className={'mk-art mk-' + i.kind} style={{ '--a': i.c1, '--b': i.c2 } as any}>
     {(i.kind === 'board' || i.kind === 'set') && <div className="mk-board" />}
     {(i.kind === 'pieces' || i.kind === 'set') && <div className="mk-row">{[0, 1, 2].map((n) => men ? <i key={n} className={n === 1 ? 'two' : ''}>♛</i> : <s key={n} className={n === 2 ? 'two' : ''}>{['\u265e', '\u265a', '\u265c'][n]}</s>)}</div>}
@@ -78,11 +84,16 @@ export default function Market() {
     <small>{i.game === 'duo' ? 'NEW ARRIVAL' : 'ROYAL MYTHIC \u2022 EXCLUSIVE RELEASE'}</small><h3>{i.name}</h3><Art i={i} />
     <div><b>\ud83e\ude99 {i.price.toLocaleString()} COINS</b>{button(i)}</div>
   </article>;
+  const card = (i: Item) => <article key={i.id} className={owned[i.id] ? 'active' : ''}>
+    <small>{LABEL[i.kind]}</small><strong>{i.name}</strong><Art i={i} />
+    <span>\ud83e\ude99 {i.price.toLocaleString()} Coins</span>{button(i)}
+  </article>;
 
   if (!slot) return null;
   const mine = items.filter((i) => i.game === shop);
   const featured = mine.find((i) => i.kind === 'set');
-  const list = mine.filter((i) => (tab === 'all' ? i !== featured : i.kind === tab));
+  const top = mine.find((i) => PHOTOS[i.name] && (tab === 'all' || i.kind === tab));
+  const list = mine.filter((i) => i !== top && (tab === 'all' ? i !== featured : i.kind === tab));
   return createPortal(<>
     <header>{shop && <button onClick={() => setShop('')}>\u2039</button>}<div><h2>{shop ? `${shop.toUpperCase()} MARKETPLACE` : 'MARKETPLACE'}</h2><p>{shop ? 'Gold, silver, diamond and gemstone treasures' : 'Choose a game shop to browse boards, pieces and themes'}</p></div><b>\ud83e\ude99 {coins.toLocaleString()}<small>COINS</small></b></header>
     {msg && <p role="status">{msg}</p>}
@@ -94,12 +105,10 @@ export default function Market() {
       {items.filter((i) => i.game === 'duo').map(hero)}
     </> : <>
       <nav>{TABS.map(([k, label]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{k === 'pieces' && shop === 'checkers' ? 'Checker Pieces' : label}</button>)}</nav>
+      {top && <div className="mk-grid" style={{ gridTemplateColumns: '1fr' }}>{card(top)}</div>}
       {tab === 'all' && featured && hero(featured)}
-      <div className="mk-grid">{list.map((i) => <article key={i.id} className={owned[i.id] ? 'active' : ''}>
-        <small>{LABEL[i.kind]}</small><strong>{i.name}</strong><Art i={i} />
-        <span>\ud83e\ude99 {i.price.toLocaleString()} Coins</span>{button(i)}
-      </article>)}</div>
-      {!list.length && <p>Nothing here yet.</p>}
+      <div className="mk-grid" style={{ gridTemplateColumns: '1fr' }}>{list.map(card)}</div>
+      {!top && !list.length && <p>Nothing here yet.</p>}
     </>}
   </>, slot);
 }
