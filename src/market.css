@@ -1,41 +1,4 @@
 .king-shell .page-content:has(>.mk)>:not(.mk):not(.toast){display:none}
+.mk{color:#f4eedc}
 /* Tournaments are no longer offered. */
 .play-aside .aside-card:first-child>button:last-child,.feature-row>.feature-card:first-child,.pm .pm-lead{display:none}
-.mk{display:flex;flex-direction:column;gap:12px;color:#f4eedc;background:#0e1422;padding:12px;border-radius:14px}.mk h2,.mk h3,.mk h4,.mk p{margin:0}.mk h2{font-size:18px}.mk p{font-size:12px;color:#a7afc0}
-.mk header{display:flex;gap:10px;align-items:center}.mk header div{flex:1}.mk header>b{color:#ffd75e;text-align:right}.mk header small{display:block;font-size:9px;color:#a7afc0}
-.mk button{border:1px solid #2c3650;border-radius:9px;background:#161e30;color:#f4eedc;font:inherit;font-size:12px;padding:7px 11px}
-.mk .mk-shop{display:grid;justify-items:start;gap:8px;padding:18px;text-align:left;border:2px solid #d4ab38;border-radius:16px;box-shadow:0 0 16px #d4ab3855;background:radial-gradient(circle at 85% 20%,#6b521d,#121a2a 60%)}.mk .mk-checkers{border-color:#a4512f;background:radial-gradient(circle at 85% 20%,#8a2a1c,#1c0f12 60%)}
-.mk-shop i{justify-self:end;font-size:58px;font-style:normal;line-height:1;color:#ffd75e;filter:drop-shadow(0 6px 4px #000)}.mk-shop strong{font-size:22px;color:#ffd75e}.mk-shop em{font-style:normal;font-weight:800;background:#e8bd52;color:#14100a;border-radius:8px;padding:9px 14px}
-.mk nav{display:flex;gap:7px;overflow-x:auto}.mk nav button{white-space:nowrap;border-radius:20px}.mk nav .on,.mk article button{background:linear-gradient(#ffe08a,#d19d2c);color:#1c1404;font-weight:800}.mk article button.worn{background:#10261a;color:#ffd75e;border:2px solid #ffd75e}
-.mk article{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #2c3650;border-radius:12px;background:linear-gradient(#1a2338,#111828);font-size:12px}.mk article>small{color:#a7afc0;font-weight:800}.mk article>strong{min-height:32px}.mk article>span{color:#ffd75e;font-weight:800}
-.mk article.active,.mk .mk-hero{border-color:#e8bd52;box-shadow:0 0 14px #e8bd5266}.mk .mk-hero{background:radial-gradient(circle at 80% 40%,#5a1626,#141b2c 70%)}.mk-hero small{color:#ffd75e}.mk-hero>div:last-child{display:flex;justify-content:space-between;align-items:center}.mk-hero .mk-art{height:110px}
-.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mk-art{height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 90%,#ffffff22,transparent 65%)}
-.mk-board{width:78px;height:78px;flex:none;border:3px solid #d4ab38;background:linear-gradient(135deg,#fff6,transparent 40%,#0006),repeating-conic-gradient(var(--b) 0 25%,var(--a) 0 50%) 0 0/25% 25%;transform:perspective(160px) rotateX(48deg);box-shadow:0 10px 12px #000}
-.mk-set .mk-board{margin:-14px 0 -26px}.mk-row{display:flex;align-items:flex-end;gap:2px;position:relative}
-.mk-art s{text-decoration:none;font-size:40px;line-height:1;background:linear-gradient(105deg,#fff,var(--a) 40%,#333 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px #000)}.mk-art s.two{background-image:linear-gradient(105deg,#fff 0,var(--b) 35%,#000)}
-.mk-row i,body[data-checkers-pieces] :is(.kg-board i.red,.kg-board i.black,.checker-piece){font-style:normal;border:2px solid #fff8!important;border-radius:50%;box-shadow:inset 0 0 0 3px #0005,inset 0 0 0 5px #fff6,0 4px 0 #0008!important}
-.mk-row i{width:32px;height:32px;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#fff,var(--a) 35%,#222)}.mk-row i.two{background:radial-gradient(circle at 35% 30%,#fff,var(--b) 35%,#000)}
-.mk-fx{margin:0 6px;border:3px solid var(--a);border-radius:8px;box-shadow:0 0 16px var(--b),inset 0 0 22px var(--b)}
-
-/* Equipped boards: gem facets, veins and a gold frame. */
-body[data-chess-board] :is(.kg-board:not(.ten) button.light,.chess-square.sq-light):not(.sel,.sq-selected){background:linear-gradient(135deg,#fff9,transparent 38%,#0003),linear-gradient(67deg,transparent 48%,#fff7 50%,transparent 52%),var(--chess-board-1)!important}
-body[data-chess-board] :is(.kg-board:not(.ten) button.dark,.chess-square.sq-dark):not(.sel,.sq-selected){background:linear-gradient(135deg,#fff5,transparent 40%,#0008),linear-gradient(112deg,transparent 46%,#ffc44d88 48%,transparent 51%),var(--chess-board-2)!important}
-body[data-checkers-board] :is(.kg-board.ten button.light,.checker-square.checker-light):not(.sel,.sq-selected){background:linear-gradient(135deg,#fff9,transparent 38%,#0003),var(--checkers-board-1)!important}
-body[data-checkers-board] :is(.kg-board.ten button.dark,.checker-square.checker-dark):not(.sel,.sq-selected){background:linear-gradient(135deg,#fff6,transparent 45%,#0008),var(--checkers-board-2)!important}
-body[data-chess-board] :is(.kg-board:not(.ten),.chess-board),body[data-checkers-board] :is(.kg-board.ten,.checkers-board){border:5px ridge #e8bd52!important;box-shadow:0 0 20px #e8bd5288!important}
-/* Equipped pieces: glossy metal and crystal. */
-body[data-chess-pieces] :is(.kg-board .wp,.kg-board .bp,.piece-white,.piece-black){background:linear-gradient(105deg,#fff 5%,var(--chess-pieces-1) 42%,#555 95%);-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 1px #000) drop-shadow(0 3px 2px #000a)}
-body[data-chess-pieces] :is(.kg-board .bp,.piece-black){background-image:linear-gradient(105deg,#fff 0,var(--chess-pieces-2) 34%,#000 95%);filter:drop-shadow(0 0 1px #ffd75e) drop-shadow(0 3px 2px #000a)}
-body[data-checkers-pieces] :is(.kg-board i.red,.checker-piece.red-piece){background:radial-gradient(circle at 35% 30%,#fff,var(--checkers-pieces-1) 35%,#222)!important}
-body[data-checkers-pieces] :is(.kg-board i.black,.checker-piece.blue-piece){background:radial-gradient(circle at 35% 30%,#fff,var(--checkers-pieces-2) 35%,#000)!important}
-body[data-chess-pieces] .kg:has(.kg-board:not(.ten)) .kg-status+p::after{content:' \2022  ' var(--chess-pieces-name)}
-body[data-checkers-pieces] .kg:has(.kg-board.ten) .kg-status+p::after{content:' \2022  ' var(--checkers-pieces-name)}
-/* Camera FX, badges and avatar frames. */
-@keyframes mk-glow{50%{filter:brightness(1.25)}}
-body[data-chess-fx] .kg:has(.kg-board:not(.ten)) .kg-cam{border:3px solid var(--chess-fx-1);box-shadow:0 0 18px var(--chess-fx-2),inset 0 0 26px var(--chess-fx-2);animation:mk-glow 1.4s infinite}
-body[data-checkers-fx] .kg:has(.kg-board.ten) .kg-cam{border:3px solid var(--checkers-fx-1);box-shadow:0 0 18px var(--checkers-fx-2),inset 0 0 26px var(--checkers-fx-2);animation:mk-glow 1.4s infinite}
-body[data-chess-fx] .kg:has(.kg-board:not(.ten)) .kg-cam::after,body[data-checkers-fx] .kg:has(.kg-board.ten) .kg-cam::after{content:'\2726   \2727   \2726';white-space:pre;position:absolute;left:12%;top:8px;color:#fff;pointer-events:none;animation:mk-glow 1s infinite}
-body[data-chess-badge] :is(.user-chip::after,.kg:has(.kg-board:not(.ten)) .kg-turn::after){content:'\265b';color:var(--chess-badge-1);font-size:18px}
-body[data-checkers-badge] :is(.user-chip::after,.kg:has(.kg-board.ten) .kg-turn::after){content:'\265b';color:var(--checkers-badge-1);font-size:18px}
-body[data-chess-frame] .user-chip{box-shadow:0 0 0 3px var(--chess-frame-1),0 0 12px 4px var(--chess-frame-2)}
