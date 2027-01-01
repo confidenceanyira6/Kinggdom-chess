@@ -29,3 +29,8 @@
 .king-shell .play-layout[data-mode="Practice"] .call-card p{margin:2px 0 6px}
 .king-shell .play-layout[data-mode="Practice"] .call-card>svg{flex:0 0 auto;height:22px}
 @media(max-height:640px){.king-shell .play-layout[data-mode="Practice"] .call-card p,.king-shell .play-layout[data-mode="Practice"] .call-card>svg{display:none}}
+
+
+/* Make chess and checkers pieces easier to see on mobile boards. */
+.kg .kg-board button{font-size:min(11.5cqw,11.5cqh)}
+.kg-board i{width:88%;height:88%;font-size:.68em}
