@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, Crown, Gamepad2, Home, Mail, Plus, ShoppingBag, Store, Trash2, UserRound, Users, X } from 'lucide-react';
+import { Bell, Crown, Gamepad2, Home, Mail, Pencil, Plus, ShoppingBag, Store, Trash2, UserRound, Users, X } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import './market.css';
 
 const FILTERS = ['All', 'Chess', 'Checkers', 'Boards', 'Pieces', 'FX & Badges'];
+const PLANS = [['Challenger', '$3.87'], ['Grandmaster Host', '$7.98'], ['Kinggdom Elite', '$14.49']];
 const NAV = [['Home', Home], ['Play', Gamepad2], ['Community', Users], ['Market', Store], ['Inbox', Mail], ['Profile', UserRound]] as const;
 // Uses the app's own buttons so navigation stays in one place.
 const press = (selector: string, index = 0) => (document.querySelectorAll(selector)[index] as HTMLElement | undefined)?.click();
@@ -13,7 +14,8 @@ function MarketPage() {
   const [items, setItems] = useState<any[]>([]);
   const [filter, setFilter] = useState('All');
   const [me, setMe] = useState({ initial: 'G', coins: 0, admin: false });
-  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState<any>(null); // null = closed, {} = new item, item = editing
+  const [premium, setPremium] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -41,24 +43,36 @@ function MarketPage() {
     return () => { db.removeChannel(channel); };
   }, []);
 
-  const add = async (e: FormEvent<HTMLFormElement>) => {
+  const open = (item: any) => { setForm(item); setPremium(!!item?.is_premium); setError(''); };
+
+  const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const file = form.get('image') as File;
-    const premium = form.get('status') === 'Premium';
+    const data = new FormData(e.currentTarget);
+    const file = data.get('image') as File;
     setBusy(true); setError('');
-    const path = `${crypto.randomUUID()}.${file.name.split('.').pop()}`;
-    const upload = await supabase!.storage.from('market').upload(path, file);
-    const failed = upload.error || (await supabase!.from('market_items').insert({
-      name: String(form.get('name')).trim(), game: form.get('game'), kind: form.get('kind'), is_premium: premium,
-      price: premium ? Number(form.get('price')) : 0, image_url: supabase!.storage.from('market').getPublicUrl(path).data.publicUrl,
-    })).error;
+    let image_url = form.image_url;
+    if (file?.size) {
+      const path = `${crypto.randomUUID()}.${file.name.split('.').pop()}`;
+      const upload = await supabase!.storage.from('market').upload(path, file);
+      if (upload.error) { setBusy(false); setError(upload.error.message); return; }
+      image_url = supabase!.storage.from('market').getPublicUrl(path).data.publicUrl;
+    }
+    const row = {
+      name: String(data.get('name')).trim(), description: String(data.get('description')).trim(),
+      game: data.get('game'), kind: data.get('kind'), image_url,
+      is_premium: premium, access: premium ? 'Premium' : 'Free',
+      required_plan: premium ? data.get('plan') : null,
+      price: premium ? Number(data.get('price')) : 0,
+    };
+    const table = supabase!.from('market_items');
+    const { error } = form.id ? await table.update(row).eq('id', form.id) : await table.insert(row);
     setBusy(false);
-    if (failed) setError(failed.message); else { setAdding(false); load(); }
+    if (error) setError(error.message); else { setForm(null); load(); }
   };
 
-  const remove = async (id: string) => {
-    const { error } = await supabase!.from('market_items').delete().eq('id', id);
+  const remove = async (item: any) => {
+    if (!window.confirm(`Delete ${item.name}?`)) return;
+    const { error } = await supabase!.from('market_items').delete().eq('id', item.id);
     if (error) setError(error.message); else load();
   };
 
@@ -75,30 +89,40 @@ function MarketPage() {
         <div className="mkt-title"><h1>MARKETPLACE</h1><span>{me.coins.toLocaleString()} Coins &nbsp; 0 Gems</span></div>
         <p>Browse, buy, and collect custom boards, pieces &amp; effects</p>
         <div className="mkt-pills">{FILTERS.map((f) => <button key={f} className={f === filter ? 'on' : ''} onClick={() => setFilter(f)}>{f}</button>)}</div>
-        {me.admin && <button className="mkt-add" onClick={() => setAdding(!adding)}>{adding ? <X /> : <Plus />} {adding ? 'Close' : 'Admin: add item'}</button>}
-        {adding && (
-          <form onSubmit={add}>
-            <input name="name" placeholder="Item name" maxLength={60} required />
-            <select name="game"><option>Chess</option><option>Checkers</option></select>
-            <select name="kind"><option>Boards</option><option>Pieces</option><option>FX &amp; Badges</option></select>
-            <select name="status"><option>Free</option><option>Premium</option></select>
-            <input name="price" type="number" min="0" placeholder="Price in coins (Premium only)" />
-            <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required />
-            <button className="mkt-add" disabled={busy}>{busy ? 'Adding\u2026' : 'Add item'}</button>
+        {me.admin && <button className="mkt-add" onClick={() => open(form ? null : {})}>{form ? <X /> : <Plus />} {form ? 'Close' : 'Admin: add item'}</button>}
+        {me.admin && form && (
+          <form key={form.id || 'new'} onSubmit={save}>
+            <input name="name" placeholder="Item name" maxLength={60} defaultValue={form.name} required />
+            <input name="description" placeholder="Description" maxLength={200} defaultValue={form.description} required />
+            <select name="game" defaultValue={form.game}><option>Chess</option><option>Checkers</option></select>
+            <select name="kind" defaultValue={form.kind}><option>Boards</option><option>Pieces</option><option>FX &amp; Badges</option></select>
+            <select aria-label="Access" value={premium ? 'Premium' : 'Free'} onChange={(e) => setPremium(e.target.value === 'Premium')}><option>Free</option><option>Premium</option></select>
+            {premium && <>
+              <select name="plan" aria-label="Subscription plan" defaultValue={form.required_plan || ''} required>
+                <option value="" disabled>Choose subscription plan</option>
+                {PLANS.map(([name, cost]) => <option key={name} value={name}>{name} ({cost}/month)</option>)}
+              </select>
+              <input name="price" type="number" min="1" placeholder="Price in coins" defaultValue={form.price || ''} required />
+            </>}
+            <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!form.id} />
+            <button className="mkt-add" disabled={busy}>{busy ? 'Saving\u2026' : form.id ? 'Save changes' : 'Add item'}</button>
           </form>
         )}
         {error && <p role="alert">{error}</p>}
         {shown.length ? (
           <div className="mkt-grid">{shown.map((i) => (
             <article key={i.id}>
-              <img src={i.image_url} alt={i.name} />
-              <b>{i.name}</b><small>{i.game} \u00b7 {i.kind}</small>
-              <em>{i.is_premium ? `Premium \u00b7 ${i.price.toLocaleString()} coins` : 'Free'}</em>
-              {me.admin && <button aria-label={`Delete ${i.name}`} onClick={() => remove(i.id)}><Trash2 /></button>}
+              <img src={i.image_url} alt={i.description || i.name} />
+              <small>{i.description || i.name}</small>
+              <em>{i.is_premium ? `${i.price.toLocaleString()} coins${i.required_plan ? ` (${i.required_plan} plan)` : ''}` : 'Free'}</em>
+              {me.admin && <>
+                <button aria-label={`Edit ${i.name}`} onClick={() => open(i)}><Pencil /></button>
+                <button aria-label={`Delete ${i.name}`} onClick={() => remove(i)}><Trash2 /></button>
+              </>}
             </article>
           ))}</div>
         ) : (
-          <div className="mkt-empty"><ShoppingBag /><h2>Marketplace is Empty</h2><p>Items added from the Admin Panel will appear here.</p></div>
+          <div className="mkt-empty"><ShoppingBag /><h2>Marketplace is Empty</h2><p>New items will appear here.</p></div>
         )}
       </main>
       <nav>{NAV.map(([label, Icon], index) => <button key={label} className={label === 'Market' ? 'on' : ''} onClick={() => press('.mobile-nav button', index)}><Icon />{label}</button>)}</nav>
