@@ -9,11 +9,12 @@ const PLANS = [['Challenger', '$3.87'], ['Grandmaster Host', '$7.98'], ['Kinggdo
 const NAV = [['Home', Home], ['Play', Gamepad2], ['Community', Users], ['Market', Store], ['Inbox', Mail], ['Profile', UserRound]] as const;
 // Uses the app's own buttons so navigation stays in one place.
 const press = (selector: string, index = 0) => (document.querySelectorAll(selector)[index] as HTMLElement | undefined)?.click();
+const slot = (i: any) => `${i.game}-${i.kind}`;
 
 function MarketPage() {
   const [items, setItems] = useState<any[]>([]);
   const [filter, setFilter] = useState('All');
-  const [me, setMe] = useState({ initial: 'G', coins: 0, admin: false });
+  const [me, setMe] = useState<any>({ id: '', initial: 'G', coins: 0, admin: false, skins: {} });
   const [form, setForm] = useState<any>(null); // null = closed, {} = new item, item = editing
   const [premium, setPremium] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,15 +34,26 @@ function MarketPage() {
       const id = (await db.auth.getSession()).data.session?.user.id;
       if (!id) return;
       const [p, l, a] = await Promise.all([
-        db.from('profiles').select('display_name').eq('id', id).maybeSingle(),
+        db.from('profiles').select('display_name,skins').eq('id', id).maybeSingle(),
         db.from('coin_ledger').select('coins').eq('user_id', id),
         db.from('app_admins').select('user_id').eq('user_id', id).maybeSingle(),
       ]);
-      setMe({ initial: p.data?.display_name?.[0]?.toUpperCase() || 'P', coins: (l.data || []).reduce((s: number, r: any) => s + Number(r.coins), 0), admin: !!a.data });
+      setMe({ id, skins: p.data?.skins || {}, initial: p.data?.display_name?.[0]?.toUpperCase() || 'P', coins: (l.data || []).reduce((s: number, r: any) => s + Number(r.coins), 0), admin: !!a.data });
     })();
     const channel = db.channel('market').on('postgres_changes', { event: '*', schema: 'public', table: 'market_items' }, load).subscribe();
     return () => { db.removeChannel(channel); };
   }, []);
+
+  // Tap Use to equip, tap again to go back to the default look.
+  const use = async (item: any) => {
+    if (!me.id) { setError('Sign in to use items.'); return; }
+    const skins = { ...me.skins };
+    if (skins[slot(item)] === item.id) delete skins[slot(item)]; else skins[slot(item)] = item.id;
+    const { error } = await supabase!.from('profiles').update({ skins }).eq('id', me.id);
+    if (error) { setError(error.message); return; }
+    setMe({ ...me, skins });
+    window.dispatchEvent(new Event('skins'));
+  };
 
   const open = (item: any) => { setForm(item); setPremium(!!item?.is_premium); setError(''); };
 
@@ -67,13 +79,13 @@ function MarketPage() {
     const table = supabase!.from('market_items');
     const { error } = form.id ? await table.update(row).eq('id', form.id) : await table.insert(row);
     setBusy(false);
-    if (error) setError(error.message); else { setForm(null); load(); }
+    if (error) setError(error.message); else { setForm(null); load(); window.dispatchEvent(new Event('skins')); }
   };
 
   const remove = async (item: any) => {
     if (!window.confirm(`Delete ${item.name}?`)) return;
     const { error } = await supabase!.from('market_items').delete().eq('id', item.id);
-    if (error) setError(error.message); else load();
+    if (error) setError(error.message); else { load(); window.dispatchEvent(new Event('skins')); }
   };
 
   const shown = items.filter((i) => filter === 'All' || i.game === filter || i.kind === filter);
@@ -104,6 +116,7 @@ function MarketPage() {
               </select>
               <input name="price" type="number" min="1" placeholder="Price in coins" defaultValue={form.price || ''} required />
             </>}
+            <p>Pieces: transparent PNG sheet, light row on top. Chess is 6 across (King, Queen, Rook, Bishop, Knight, Pawn), checkers is 2 across (piece, king). Boards: flat square, no border.</p>
             <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!form.id} />
             <button className="mkt-add" disabled={busy}>{busy ? 'Saving\u2026' : form.id ? 'Save changes' : 'Add item'}</button>
           </form>
@@ -115,6 +128,9 @@ function MarketPage() {
               <img src={i.image_url} alt={i.description || i.name} />
               <small>{i.description || i.name}</small>
               <em>{i.is_premium ? `${i.price.toLocaleString()} coins${i.required_plan ? ` (${i.required_plan} plan)` : ''}` : 'Free'}</em>
+              {i.kind !== 'FX & Badges' && (!i.is_premium || me.admin
+                ? <button onClick={() => use(i)}>{me.skins[slot(i)] === i.id ? 'Equipped' : 'Use'}</button>
+                : <button disabled>Locked</button>)}
               {me.admin && <>
                 <button aria-label={`Edit ${i.name}`} onClick={() => open(i)}><Pencil /></button>
                 <button aria-label={`Delete ${i.name}`} onClick={() => remove(i)}><Trash2 /></button>
