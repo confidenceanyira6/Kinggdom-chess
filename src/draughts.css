@@ -7,8 +7,8 @@
 /* Shared piece sizing: same visual footprint for chess, checkers, and replacement skins. */
 .kg-board{--board-size:8}
 .kg-board.ten{--board-size:10}
-.kg .kg-board button{font-size:min(calc(94cqw / var(--board-size)),calc(94cqh / var(--board-size)))}
+.kg .kg-board button{font-size:min(calc(100cqw / var(--board-size)),calc(100cqh / var(--board-size)))}
 .kg .kg-board button>span,
 .kg .kg-board button>i,
-.kg .kg-board button>img{width:92%;height:92%;display:grid;place-items:center;object-fit:contain;line-height:1}
+.kg .kg-board button>img{width:96%;height:96%;display:grid;place-items:center;object-fit:contain;line-height:1}
 .kg .kg-board button>i{font-size:.72em}
