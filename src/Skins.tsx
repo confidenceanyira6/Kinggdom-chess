@@ -15,8 +15,9 @@ function css(item: any) {
   const base = `display:block!important;width:90%!important;height:auto!important;aspect-ratio:1;margin:auto;color:transparent!important;text-shadow:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;background:${url} no-repeat!important`;
   if (chess) {
     // Sheet: 6 columns (K Q R B N P), light row on top, dark row below.
+    // The column rules must be as specific as the base rule, or the base resets every piece to the King.
     return `.chess-board span[data-t],.kg-board span[data-t]{${base};background-size:600% 200%!important}
-      ${TYPES.map((_, i) => `span[data-t="${i}"]{background-position-x:${i * 20}%!important}`).join('')}
+      ${TYPES.map((_, i) => `.chess-board span[data-t="${i}"],.kg-board span[data-t="${i}"]{background-position-x:${i * 20}%!important}`).join('')}
       span.piece-white[data-t],span.wp[data-t]{background-position-y:0%!important}span.piece-black[data-t],span.bp[data-t]{background-position-y:100%!important}`;
   }
   // Sheet: 2 columns (man, king), light row on top, dark row below.
