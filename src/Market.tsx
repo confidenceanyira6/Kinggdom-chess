@@ -10,13 +10,14 @@ const NAV = [['Home', Home], ['Play', Gamepad2], ['Community', Users], ['Market'
 // Uses the app's own buttons so navigation stays in one place.
 const press = (selector: string, index = 0) => (document.querySelectorAll(selector)[index] as HTMLElement | undefined)?.click();
 const slot = (i: any) => `${i.game}-${i.kind}`;
+const modeOf = (i: any) => (i?.is_premium ? 'Premium' : i?.price > 0 ? 'Price' : 'Free');
 
 function MarketPage() {
   const [items, setItems] = useState<any[]>([]);
   const [filter, setFilter] = useState('All');
-  const [me, setMe] = useState<any>({ id: '', initial: 'G', coins: 0, admin: false, skins: {} });
+  const [me, setMe] = useState<any>({ id: '', initial: 'G', coins: 0, admin: false, skins: {}, owned: [] });
   const [form, setForm] = useState<any>(null); // null = closed, {} = new item, item = editing
-  const [premium, setPremium] = useState(false);
+  const [mode, setMode] = useState('Free');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -26,20 +27,24 @@ function MarketPage() {
     if (error) setError(error.message); else setItems(data || []);
   };
 
+  const loadMe = async () => {
+    const db = supabase!;
+    const id = (await db.auth.getSession()).data.session?.user.id;
+    if (!id) return;
+    const [p, l, a, o] = await Promise.all([
+      db.from('profiles').select('display_name,skins').eq('id', id).maybeSingle(),
+      db.from('coin_ledger').select('coins').eq('user_id', id),
+      db.from('app_admins').select('user_id').eq('user_id', id).maybeSingle(),
+      db.from('market_owned').select('item_id').eq('user_id', id),
+    ]);
+    setMe({ id, skins: p.data?.skins || {}, initial: p.data?.display_name?.[0]?.toUpperCase() || 'P', coins: (l.data || []).reduce((s: number, r: any) => s + Number(r.coins), 0), admin: !!a.data, owned: (o.data || []).map((r: any) => r.item_id) });
+  };
+
   useEffect(() => {
     if (!supabase) return;
     const db = supabase;
     load();
-    (async () => {
-      const id = (await db.auth.getSession()).data.session?.user.id;
-      if (!id) return;
-      const [p, l, a] = await Promise.all([
-        db.from('profiles').select('display_name,skins').eq('id', id).maybeSingle(),
-        db.from('coin_ledger').select('coins').eq('user_id', id),
-        db.from('app_admins').select('user_id').eq('user_id', id).maybeSingle(),
-      ]);
-      setMe({ id, skins: p.data?.skins || {}, initial: p.data?.display_name?.[0]?.toUpperCase() || 'P', coins: (l.data || []).reduce((s: number, r: any) => s + Number(r.coins), 0), admin: !!a.data });
-    })();
+    loadMe();
     const channel = db.channel('market').on('postgres_changes', { event: '*', schema: 'public', table: 'market_items' }, load).subscribe();
     return () => { db.removeChannel(channel); };
   }, []);
@@ -55,7 +60,16 @@ function MarketPage() {
     window.dispatchEvent(new Event('skins'));
   };
 
-  const open = (item: any) => { setForm(item); setPremium(!!item?.is_premium); setError(''); };
+  const buy = async (item: any) => {
+    if (!me.id) { setError('Sign in to buy items.'); return; }
+    if (!window.confirm(`Buy ${item.name} for ${item.price.toLocaleString()} coins?`)) return;
+    setBusy(true); setError('');
+    const { error } = await supabase!.rpc('buy_market_item', { p_item: item.id });
+    if (error) setError(error.message); else await loadMe();
+    setBusy(false);
+  };
+
+  const open = (item: any) => { setForm(item); setMode(modeOf(item)); setError(''); };
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -69,12 +83,13 @@ function MarketPage() {
       if (upload.error) { setBusy(false); setError(upload.error.message); return; }
       image_url = supabase!.storage.from('market').getPublicUrl(path).data.publicUrl;
     }
+    const premium = mode === 'Premium';
     const row = {
       name: String(data.get('name')).trim(), description: String(data.get('description')).trim(),
       game: data.get('game'), kind: data.get('kind'), image_url,
       is_premium: premium, access: premium ? 'Premium' : 'Free',
       required_plan: premium ? data.get('plan') : null,
-      price: premium ? Number(data.get('price')) : 0,
+      price: mode === 'Price' ? Number(data.get('price')) : 0,
     };
     const table = supabase!.from('market_items');
     const { error } = form.id ? await table.update(row).eq('id', form.id) : await table.insert(row);
@@ -86,6 +101,14 @@ function MarketPage() {
     if (!window.confirm(`Delete ${item.name}?`)) return;
     const { error } = await supabase!.from('market_items').delete().eq('id', item.id);
     if (error) setError(error.message); else { load(); window.dispatchEvent(new Event('skins')); }
+  };
+
+  const action = (i: any) => {
+    const owned = me.owned.includes(i.id);
+    if (!me.admin && i.is_premium) return <button disabled>Premium, locked</button>;
+    if (!me.admin && i.price > 0 && !owned) return <button disabled={busy} onClick={() => buy(i)}>Buy for {i.price.toLocaleString()} coins</button>;
+    if (i.kind === 'FX & Badges') return owned ? <button disabled>Owned</button> : null;
+    return <button onClick={() => use(i)}>{me.skins[slot(i)] === i.id ? 'Equipped' : 'Use'}</button>;
   };
 
   const shown = items.filter((i) => filter === 'All' || i.game === filter || i.kind === filter);
@@ -108,14 +131,14 @@ function MarketPage() {
             <input name="description" placeholder="Description" maxLength={200} defaultValue={form.description} required />
             <select name="game" defaultValue={form.game}><option>Chess</option><option>Checkers</option></select>
             <select name="kind" defaultValue={form.kind}><option>Boards</option><option>Pieces</option><option>FX &amp; Badges</option></select>
-            <select aria-label="Access" value={premium ? 'Premium' : 'Free'} onChange={(e) => setPremium(e.target.value === 'Premium')}><option>Free</option><option>Premium</option></select>
-            {premium && <>
+            <select aria-label="Access" value={mode} onChange={(e) => setMode(e.target.value)}><option>Free</option><option>Premium</option><option>Price</option></select>
+            {mode === 'Premium' && (
               <select name="plan" aria-label="Subscription plan" defaultValue={form.required_plan || ''} required>
                 <option value="" disabled>Choose subscription plan</option>
                 {PLANS.map(([name, cost]) => <option key={name} value={name}>{name} ({cost}/month)</option>)}
               </select>
-              <input name="price" type="number" min="1" placeholder="Price in coins" defaultValue={form.price || ''} required />
-            </>}
+            )}
+            {mode === 'Price' && <input name="price" type="number" min="1" placeholder="Amount of coins" defaultValue={form.price || ''} required />}
             <p>Pieces: transparent PNG sheet, light row on top. Chess is 6 across (King, Queen, Rook, Bishop, Knight, Pawn), checkers is 2 across (piece, king). Boards: flat square, no border.</p>
             <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!form.id} />
             <button className="mkt-add" disabled={busy}>{busy ? 'Saving\u2026' : form.id ? 'Save changes' : 'Add item'}</button>
@@ -127,10 +150,8 @@ function MarketPage() {
             <article key={i.id}>
               <img src={i.image_url} alt={i.description || i.name} />
               <small>{i.description || i.name}</small>
-              <em>{i.is_premium ? `${i.price.toLocaleString()} coins${i.required_plan ? ` (${i.required_plan} plan)` : ''}` : 'Free'}</em>
-              {i.kind !== 'FX & Badges' && (!i.is_premium || me.admin
-                ? <button onClick={() => use(i)}>{me.skins[slot(i)] === i.id ? 'Equipped' : 'Use'}</button>
-                : <button disabled>Locked</button>)}
+              <em>{i.is_premium ? `Premium${i.required_plan ? ` (${i.required_plan})` : ''}` : i.price > 0 ? (me.owned.includes(i.id) ? 'Owned' : `${i.price.toLocaleString()} coins`) : 'Free'}</em>
+              {action(i)}
               {me.admin && <>
                 <button aria-label={`Edit ${i.name}`} onClick={() => open(i)}><Pencil /></button>
                 <button aria-label={`Delete ${i.name}`} onClick={() => remove(i)}><Trash2 /></button>
